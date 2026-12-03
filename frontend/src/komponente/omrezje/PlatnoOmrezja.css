@@ -1,0 +1,239 @@
+.omrezje-platno {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--white);
+  box-shadow: 0 20px 60px rgba(35, 71, 53, 0.08);
+}
+
+/* Preklop zasebno / javno */
+.omrezje-vidnost {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+  color: #879189;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.omrezje-vidnost .aktivno {
+  color: var(--ink);
+}
+
+.omrezje-preklop {
+  width: 40px;
+  height: 22px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--green-light);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.omrezje-preklop span {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--green);
+  transition: transform 0.2s;
+}
+
+.omrezje-preklop[aria-checked="true"] span {
+  transform: translateX(18px);
+}
+
+.omrezje-preklop:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+/* Graf */
+.omrezje-graf {
+  position: relative;
+  flex: 1;
+  min-height: 400px;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(143, 179, 147, 0.2), transparent 60%),
+    linear-gradient(145deg, #f2f5ee, #e7eee5);
+}
+
+.omrezje-povezave {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.omrezje-povezave line {
+  stroke: #91ad98;
+  stroke-width: 1.5;
+}
+
+.omrezje-povezave .omrezje-povezava-opomba {
+  stroke-dasharray: 5 5;
+}
+
+.omrezje-vozlisce {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border: 1px solid rgba(49, 95, 75, 0.12);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 8px 25px rgba(35, 71, 53, 0.07);
+  transform: translate(-50%, -50%);
+}
+
+.omrezje-vozlisce-dodano {
+  border-style: dashed;
+  border-color: var(--green);
+}
+
+.omrezje-vozlisce strong,
+.omrezje-vozlisce small {
+  display: block;
+  white-space: nowrap;
+}
+
+.omrezje-vozlisce strong {
+  color: var(--ink);
+  font-size: 11px;
+}
+
+.omrezje-vozlisce small {
+  margin-top: 3px;
+  color: #879189;
+  font-size: 9px;
+}
+
+.omrezje-vozlisce-ikona {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  color: var(--green);
+  background: var(--green-light);
+}
+
+.omrezje-opomba {
+  position: absolute;
+  z-index: 3;
+  width: 150px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--ink);
+  background: var(--white);
+  box-shadow: 0 5px 20px rgba(35, 71, 53, 0.06);
+  font-size: 10px;
+  line-height: 1.6;
+  transform: translate(-50%, -50%);
+}
+
+/* Spodnji del: legenda + zapiski */
+.omrezje-spodaj {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(260px, 1.4fr);
+  gap: 24px;
+  padding: 20px 22px;
+  border-top: 1px solid var(--line);
+}
+
+.omrezje-legenda {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.omrezje-legenda strong,
+.omrezje-zapiski strong {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.omrezje-legenda-postavka {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.omrezje-legenda-vzorec {
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(49, 95, 75, 0.25);
+  border-radius: 4px;
+  background: var(--green-light);
+}
+
+.omrezje-legenda-vzorec-dodano {
+  border-style: dashed;
+  border-color: var(--green);
+}
+
+.omrezje-zapiski {
+  display: grid;
+  gap: 8px;
+}
+
+.omrezje-zapiski textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.omrezje-zapiski textarea:focus {
+  outline: 2px solid var(--green-light);
+  border-color: var(--green);
+}
+
+@media (max-width: 950px) {
+  .omrezje-graf {
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 700px) {
+  .omrezje-graf {
+    min-height: 340px;
+  }
+
+  .omrezje-spodaj {
+    grid-template-columns: 1fr;
+  }
+
+  .omrezje-opomba {
+    width: 110px;
+  }
+
+  .omrezje-vozlisce {
+    padding: 7px;
+    gap: 5px;
+  }
+
+  .omrezje-vozlisce strong {
+    font-size: 9px;
+  }
+
+  .omrezje-vozlisce small {
+    font-size: 8px;
+  }
+}
