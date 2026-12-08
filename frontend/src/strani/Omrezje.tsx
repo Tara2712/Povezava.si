@@ -4,7 +4,7 @@ import GlavaOmrezja from "../komponente/omrezje/GlavaOmrezja";
 import OrodnaVrstica from "../komponente/omrezje/OrodnaVrstica";
 import PlatnoOmrezja from "../komponente/omrezje/PlatnoOmrezja";
 import { PRIVZETI_NASLOV_OMREZJA } from "../podatki/omrezje";
-import type { PovezavaOmrezja, Vozlisce } from "../podatki/omrezje";
+import type { OpombaOmrezja, PovezavaOmrezja, Vozlisce } from "../podatki/omrezje";
 import type { RezultatIskanja } from "../storitve/omrezje";
 import "../style/Omrezje.css";
 
@@ -29,6 +29,8 @@ function izracunajPolozaj(indeks: number) {
 function Omrezje() {
   const [vozlisca, setVozlisca] = useState<Vozlisce[]>([]);
   const [povezave, setPovezave] = useState<PovezavaOmrezja[]>([]);
+  const [opombe, setOpombe] = useState<OpombaOmrezja[]>([]);
+  const [pripenjanje, setPripenjanje] = useState(false);
 
   const dodajPovezavo = useCallback(
     (izId: string, vId: string): string | null => {
@@ -59,6 +61,46 @@ function Omrezje() {
     setPovezave((prejsnje) => prejsnje.filter((p) => p.id !== povezavaId));
   }
 
+  function pripniOpombo(vozlisceId: string): string | null {
+    const vozlisce = vozlisca.find((v) => v.id === vozlisceId);
+    if (!vozlisce) return null;
+
+    const stevilo = opombe.filter((o) => o.vozlisceId === vozlisceId).length;
+    const naDesno = vozlisce.x < 60;
+    const id = crypto.randomUUID();
+
+    setOpombe((prejsnje) => [
+      ...prejsnje,
+      {
+        id,
+        vozlisceId,
+        besedilo: "",
+        x: Math.min(Math.max(vozlisce.x + (naDesno ? 17 : -17), 10), 90),
+        y: Math.min(Math.max(vozlisce.y - 16 + stevilo * 20, 10), 90),
+      },
+    ]);
+    setPripenjanje(false);
+    return id;
+  }
+
+  const preklicPripenjanja = useCallback(() => setPripenjanje(false), []);
+
+  function nastaviBesediloOpombe(opombaId: string, besedilo: string) {
+    setOpombe((prejsnje) =>
+      besedilo
+        ? prejsnje.map((o) => (o.id === opombaId ? { ...o, besedilo } : o))
+        : prejsnje.filter((o) => o.id !== opombaId),
+    );
+  }
+
+  function premakniOpombo(opombaId: string, x: number, y: number) {
+    setOpombe((prejsnje) => prejsnje.map((o) => (o.id === opombaId ? { ...o, x, y } : o)));
+  }
+
+  function izbrisiOpombo(opombaId: string) {
+    setOpombe((prejsnje) => prejsnje.filter((o) => o.id !== opombaId));
+  }
+
   function dodajVozlisce(rezultat: RezultatIskanja) {
     setVozlisca((prejsnja) => {
       if (prejsnja.some((vozlisce) => vozlisce.id === rezultat.id)) return prejsnja;
@@ -85,10 +127,19 @@ function Omrezje() {
         <OrodnaVrstica
           dodaniId={vozlisca.map((vozlisce) => vozlisce.id)}
           priIzbiri={dodajVozlisce}
+          pripenjanje={pripenjanje}
+          priPreklopuPripenjanja={() => setPripenjanje((vklopljeno) => !vklopljeno)}
         />
         <PlatnoOmrezja
           vozlisca={vozlisca}
           povezave={povezave}
+          opombe={opombe}
+          pripenjanje={pripenjanje}
+          priPripetjuOpombe={pripniOpombo}
+          priPreklicuPripenjanja={preklicPripenjanja}
+          priBesediluOpombe={nastaviBesediloOpombe}
+          priPremikuOpombe={premakniOpombo}
+          priBrisanjuOpombe={izbrisiOpombo}
           priPovezavi={dodajPovezavo}
           priOznaki={nastaviOznako}
           priBrisanjuPovezave={izbrisiPovezavo}
