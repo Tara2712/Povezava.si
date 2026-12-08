@@ -14,6 +14,7 @@ export interface PovezavaOmrezja {
   id: string;
   izVozliscaId: string;
   vVozlisceId: string;
+  oznaka: string;
 }
 
 export interface OpombaOmrezja {
