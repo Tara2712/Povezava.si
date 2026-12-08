@@ -63,7 +63,8 @@ def shrani_v_bronze(
             )
             VALUES (%s, %s, %s, %s, %s, %s, %s)
             ON CONFLICT (url, sha256)
-            DO NOTHING;
+            DO UPDATE SET zajeto_ob = now(), podatki = EXCLUDED.podatki
+            RETURNING (xmax = 0);
             """,
             (
                 VIR,
@@ -76,7 +77,7 @@ def shrani_v_bronze(
             ),
         )
 
-        shranjeno = kurzor.rowcount == 1
+        shranjeno = kurzor.fetchone()[0]
 
     povezava.commit()
 
@@ -772,6 +773,9 @@ def zajemi_podatke():
     print(f"Novo shranjenih: {uspesno}")
     print(f"Že obstoječih: {podvojeno}")
     print(f"Napak: {napake}")
+
+    if not poslanci or napake > len(poslanci) / 2:
+        raise SystemExit("Zajem ni uspel: ni profilov ali pa je več kot polovica spodletela.")
 
 
 if __name__ == "__main__":

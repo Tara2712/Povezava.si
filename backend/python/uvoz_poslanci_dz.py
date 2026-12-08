@@ -51,8 +51,8 @@ def shrani_xml(xml_original, content_type):
                 xml_original
             )
             VALUES (%s, %s, %s, %s, %s, %s, %s)
-            ON CONFLICT (vir_key, sha256) DO NOTHING
-            RETURNING id
+            ON CONFLICT (vir_key, sha256) DO UPDATE SET pridobljeno_ob = now()
+            RETURNING id, (xmax = 0) AS nov
             """,
             (
                 VIR_KEY,
@@ -65,7 +65,7 @@ def shrani_xml(xml_original, content_type):
             ),
         ).fetchone()
 
-    if rezultat:
+    if rezultat[1]:
         print(f"XML uspešno shranjen. ID zapisa: {rezultat[0]}")
     else:
         print("XML je že shranjen. Nova kopija ni bila dodana.")
