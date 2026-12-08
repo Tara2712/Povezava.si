@@ -82,9 +82,31 @@
   height: 100%;
 }
 
+.omrezje-povezave {
+  pointer-events: none;
+}
+
 .omrezje-povezave line {
   stroke: #91ad98;
   stroke-width: 1.5;
+}
+
+.omrezje-puscica-glava {
+  fill: #6f917c;
+}
+
+.omrezje-povezave .omrezje-povezava-povlek {
+  stroke: var(--green);
+  stroke-dasharray: 5 5;
+}
+
+.omrezje-graf.povlecenje {
+  cursor: crosshair;
+  user-select: none;
+}
+
+.omrezje-graf.povlecenje .omrezje-vozlisce-puscica {
+  cursor: crosshair;
 }
 
 .omrezje-povezave .omrezje-povezava-opomba {
@@ -103,6 +125,48 @@
   background: rgba(255, 255, 255, 0.94);
   box-shadow: 0 8px 25px rgba(35, 71, 53, 0.07);
   transform: translate(-50%, -50%);
+}
+
+.omrezje-vozlisce-cilj {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px var(--green-light), 0 8px 25px rgba(35, 71, 53, 0.07);
+}
+
+.omrezje-vozlisce-puscica {
+  position: absolute;
+  top: 50%;
+  right: -24px;
+  width: 24px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0 4px 4px 0;
+  color: white;
+  background: var(--green);
+  font-size: 14px;
+  line-height: 1;
+  cursor: crosshair;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 0.15s, background 0.2s;
+  touch-action: none;
+}
+
+.omrezje-vozlisce:hover .omrezje-vozlisce-puscica,
+.omrezje-vozlisce-puscica:focus-visible {
+  opacity: 1;
+}
+
+.omrezje-vozlisce-puscica:hover {
+  background: var(--green-dark);
+}
+
+@media (hover: none) {
+  .omrezje-vozlisce-puscica {
+    opacity: 0.85;
+  }
 }
 
 .omrezje-vozlisce-dodano {
@@ -154,8 +218,6 @@
   line-height: 1.6;
   transform: translate(-50%, -50%);
 }
-
-/* Spodnji del: legenda + zapiski */
 .omrezje-spodaj {
   display: grid;
   grid-template-columns: minmax(200px, 1fr) minmax(260px, 1.4fr);
