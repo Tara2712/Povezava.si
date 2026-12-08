@@ -9,7 +9,6 @@
   box-shadow: 0 20px 60px rgba(35, 71, 53, 0.08);
 }
 
-/* Preklop zasebno / javno */
 .omrezje-vidnost {
   display: flex;
   align-items: center;
@@ -54,7 +53,6 @@
   outline-offset: 2px;
 }
 
-/* Graf */
 .omrezje-graf {
   position: relative;
   flex: 1;
@@ -62,6 +60,19 @@
   background:
     radial-gradient(ellipse at 50% 48%, rgba(143, 179, 147, 0.2), transparent 60%),
     linear-gradient(145deg, #f2f5ee, #e7eee5);
+}
+
+.omrezje-prazno {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(320px, 80%);
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: center;
+  transform: translate(-50%, -50%);
 }
 
 .omrezje-povezave {
@@ -106,8 +117,11 @@
 }
 
 .omrezje-vozlisce strong {
+  max-width: 200px;
+  overflow: hidden;
   color: var(--ink);
   font-size: 11px;
+  text-overflow: ellipsis;
 }
 
 .omrezje-vozlisce small {
@@ -230,6 +244,7 @@
   }
 
   .omrezje-vozlisce strong {
+    max-width: 110px;
     font-size: 9px;
   }
 

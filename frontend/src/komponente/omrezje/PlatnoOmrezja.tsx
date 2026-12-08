@@ -2,18 +2,20 @@ import { useState } from "react";
 import VozlisceOmrezja from "./VozlisceOmrezja";
 import Legenda from "./Legenda";
 import ZapiskiOmrezja from "./ZapiskiOmrezja";
-import {
-  VZORCNA_VOZLISCA,
-  VZORCNE_OPOMBE,
-  VZORCNE_POVEZAVE,
-} from "../../podatki/omrezjeVzorec";
+import type { OpombaOmrezja, PovezavaOmrezja, Vozlisce } from "../../podatki/omrezje";
 import "./PlatnoOmrezja.css";
 
-function PlatnoOmrezja() {
+interface PlatnoOmrezjaProps {
+  vozlisca: Vozlisce[];
+  povezave?: PovezavaOmrezja[];
+  opombe?: OpombaOmrezja[];
+}
+
+function PlatnoOmrezja({ vozlisca, povezave = [], opombe = [] }: PlatnoOmrezjaProps) {
   const [jeJavno, setJeJavno] = useState(false);
 
   function najdiVozlisce(id: string) {
-    return VZORCNA_VOZLISCA.find((vozlisce) => vozlisce.id === id);
+    return vozlisca.find((vozlisce) => vozlisce.id === id);
   }
 
   return (
@@ -34,13 +36,19 @@ function PlatnoOmrezja() {
       </div>
 
       <div className="omrezje-graf" aria-label="Graf omrežja">
+        {vozlisca.length === 0 && (
+          <p className="omrezje-prazno">
+            Z iskanjem zgoraj dodajte podjetja in osebe v omrežje.
+          </p>
+        )}
+
         <svg
           className="omrezje-povezave"
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          {VZORCNE_POVEZAVE.map((povezava) => {
+          {povezave.map((povezava) => {
             const izVozlisca = najdiVozlisce(povezava.izVozliscaId);
             const vVozlisce = najdiVozlisce(povezava.vVozlisceId);
             if (!izVozlisca || !vVozlisce) return null;
@@ -57,7 +65,7 @@ function PlatnoOmrezja() {
             );
           })}
 
-          {VZORCNE_OPOMBE.map((opomba) => {
+          {opombe.map((opomba) => {
             const vozlisce = najdiVozlisce(opomba.vozlisceId);
             if (!vozlisce) return null;
 
@@ -75,7 +83,7 @@ function PlatnoOmrezja() {
           })}
         </svg>
 
-        {VZORCNE_OPOMBE.map((opomba) => (
+        {opombe.map((opomba) => (
           <div
             className="omrezje-opomba"
             key={opomba.id}
@@ -85,7 +93,7 @@ function PlatnoOmrezja() {
           </div>
         ))}
 
-        {VZORCNA_VOZLISCA.map((vozlisce) => (
+        {vozlisca.map((vozlisce) => (
           <VozlisceOmrezja key={vozlisce.id} vozlisce={vozlisce} />
         ))}
       </div>
