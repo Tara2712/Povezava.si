@@ -1,9 +1,7 @@
-import hashlib
 import json
 import logging
 import os
 import sys
-import urllib.request
 import xml.etree.ElementTree as ET
 from collections import Counter
 
@@ -50,12 +48,6 @@ def to_bytes(raw) -> bytes:
     if isinstance(raw, str) and raw.startswith("\\x"):
         return bytes.fromhex(raw[2:])
     raise TypeError(f"Nepričakovan tip xml_original: {type(raw)}")
-
-
-def download(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "povezava.si/1.0"})
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        return resp.read()
 
 
 def clean(text):
@@ -110,25 +102,18 @@ def main(vir_key: str = "sifrant-drzavnega-zbora") -> None:
         with conn.cursor() as cur:
             cur.execute(DDL)
             cur.execute(
-                """SELECT id, vir_key, vir_url, sha256, pridobljeno_ob, xml_original
-                   FROM bronze.xml_viri WHERE vir_key = %s""",
+                """SELECT id, vir_key, sha256, pridobljeno_ob, xml_original
+                   FROM bronze.xml_viri WHERE vir_key = %s
+                   ORDER BY pridobljeno_ob DESC, id DESC LIMIT 1""",
                 (vir_key,),
             )
             row = cur.fetchone()
             if row is None:
                 raise SystemExit(f"Vir '{vir_key}' ne obstaja v bronze.xml_viri")
-            vir_id, key, url, stored_sha, pridobljeno_ob, xml_original = row
+            vir_id, key, stored_sha, pridobljeno_ob, xml_original = row
 
-            try:
-                xml_bytes = download(url)
-                log.info("Preneseno z %s (%d B)", url, len(xml_bytes))
-            except Exception as exc:
-                log.warning("Prenos ni uspel (%s), uporabljam xml_original iz baze", exc)
-                xml_bytes = to_bytes(xml_original)
-
-            sha = hashlib.sha256(xml_bytes).hexdigest()
-            if sha != stored_sha:
-                log.warning("sha256 se razlikuje od bronze (%s != %s)", sha, stored_sha)
+            xml_bytes = to_bytes(xml_original)
+            sha = stored_sha
 
             rows = []
             for rec in parse_osebe(xml_bytes):
@@ -161,7 +146,7 @@ def main(vir_key: str = "sifrant-drzavnega-zbora") -> None:
                     if isinstance(v, (dict, list)):
                         print("Problem v stolpcu", i, "oseba", r[2], v)
 
-            cur.execute("DELETE FROM silver.dz_osebe WHERE vir_id = %s", (vir_id,))
+            cur.execute("DELETE FROM silver.dz_osebe WHERE vir_key = %s", (key,))
             execute_values(
                 cur,
                 """INSERT INTO silver.dz_osebe
