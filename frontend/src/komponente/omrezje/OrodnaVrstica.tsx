@@ -6,9 +6,16 @@ import "./OrodnaVrstica.css";
 interface OrodnaVrsticaProps {
   dodaniId: string[];
   priIzbiri: (rezultat: RezultatIskanja) => void;
+  pripenjanje: boolean;
+  priPreklopuPripenjanja: () => void;
 }
 
-function OrodnaVrstica({ dodaniId, priIzbiri }: OrodnaVrsticaProps) {
+function OrodnaVrstica({
+  dodaniId,
+  priIzbiri,
+  pripenjanje,
+  priPreklopuPripenjanja,
+}: OrodnaVrsticaProps) {
   return (
     <div className="omrezje-orodja">
       <IskalnikSubjektov
@@ -27,8 +34,13 @@ function OrodnaVrstica({ dodaniId, priIzbiri }: OrodnaVrsticaProps) {
         priIzbiri={priIzbiri}
       />
 
-      <button className="button-primary omrezje-gumb" type="button">
-        + Opomba
+      <button
+        className="button-primary omrezje-gumb"
+        type="button"
+        aria-pressed={pripenjanje}
+        onClick={priPreklopuPripenjanja}
+      >
+        {pripenjanje ? "Prekliči" : "+ Opomba"}
       </button>
     </div>
   );
