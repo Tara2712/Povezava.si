@@ -1,18 +1,31 @@
-import IkonaIskanje from "../vizualizacije/IkonaIskanje";
+import IskalnikSubjektov from "./IskalnikSubjektov";
+import { isciPodjetja, isciPolitike } from "../../storitve/omrezje";
+import type { RezultatIskanja } from "../../storitve/omrezje";
 import "./OrodnaVrstica.css";
 
-function OrodnaVrstica() {
+interface OrodnaVrsticaProps {
+  dodaniId: string[];
+  priIzbiri: (rezultat: RezultatIskanja) => void;
+}
+
+function OrodnaVrstica({ dodaniId, priIzbiri }: OrodnaVrsticaProps) {
   return (
     <div className="omrezje-orodja">
-      <label className="omrezje-iskanje">
-        <IkonaIskanje />
-        <input type="search" placeholder="Podjetje" aria-label="Iskanje podjetja" />
-      </label>
+      <IskalnikSubjektov
+        placeholder="Podjetje"
+        ariaOznaka="Iskanje podjetja"
+        iskanje={isciPodjetja}
+        dodaniId={dodaniId}
+        priIzbiri={priIzbiri}
+      />
 
-      <label className="omrezje-iskanje">
-        <IkonaIskanje />
-        <input type="search" placeholder="Oseba" aria-label="Iskanje osebe" />
-      </label>
+      <IskalnikSubjektov
+        placeholder="Oseba"
+        ariaOznaka="Iskanje osebe"
+        iskanje={isciPolitike}
+        dodaniId={dodaniId}
+        priIzbiri={priIzbiri}
+      />
 
       <button className="button-primary omrezje-gumb" type="button">
         + Opomba
