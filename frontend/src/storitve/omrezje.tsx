@@ -22,6 +22,18 @@ interface PolitikVrstica {
   poslanska_skupina: string | null;
 }
 
+interface PridruzenoPodjetje {
+  popolno_ime: string | null;
+}
+
+interface PodjetnikVrstica {
+  id: number;
+  polno_ime: string;
+  vloga: "ustanovitelj" | "zastopnik";
+  funkcija: string | null;
+  podjetja: PridruzenoPodjetje | PridruzenoPodjetje[] | null;
+}
+
 const NAJVEC_REZULTATOV = 8;
 
 function pocistiNiz(niz: string): string {
@@ -57,6 +69,23 @@ export async function isciPodjetja(niz: string): Promise<RezultatIskanja[]> {
   }));
 }
 
+function prvaVelika(besedilo: string): string {
+  return besedilo.charAt(0).toUpperCase() + besedilo.slice(1);
+}
+
+function opisPodjetnika(podjetnik: PodjetnikVrstica): string {
+  const vloga =
+    podjetnik.vloga === "ustanovitelj"
+      ? "Ustanovitelj"
+      : prvaVelika(podjetnik.funkcija ?? "zastopnik");
+  const podjetje = Array.isArray(podjetnik.podjetja)
+    ? podjetnik.podjetja[0]
+    : podjetnik.podjetja;
+  const imePodjetja = podjetje?.popolno_ime;
+
+  return imePodjetja ? `${vloga} · ${imePodjetja}` : vloga;
+}
+
 export async function isciPolitike(niz: string): Promise<RezultatIskanja[]> {
   const iskalniNiz = pocistiNiz(niz);
   if (!iskalniNiz) return [];
@@ -81,4 +110,36 @@ export async function isciPolitike(niz: string): Promise<RezultatIskanja[]> {
     vrsta: "oseba",
     podrobnost: politik.poslanska_skupina ?? "Politik",
   }));
+}
+
+export async function isciPodjetnike(niz: string): Promise<RezultatIskanja[]> {
+  const iskalniNiz = pocistiNiz(niz);
+  if (!iskalniNiz) return [];
+
+  const { data, error } = await pridobiSupabase()
+    .schema("gold")
+    .from("podjetniki")
+    .select("id, polno_ime, vloga, funkcija, podjetja(popolno_ime)")
+    .eq("je_pravna_oseba", false)
+    .ilike("polno_ime", `%${iskalniNiz}%`)
+    .order("polno_ime")
+    .limit(NAJVEC_REZULTATOV);
+
+  if (error) throw error;
+
+  return (data ?? []).map((podjetnik: PodjetnikVrstica) => ({
+    id: `podjetnik-${podjetnik.id}`,
+    ime: podjetnik.polno_ime,
+    vrsta: "oseba",
+    podrobnost: opisPodjetnika(podjetnik),
+  }));
+}
+
+export async function isciOsebe(niz: string): Promise<RezultatIskanja[]> {
+  const [politiki, podjetniki] = await Promise.all([
+    isciPolitike(niz),
+    isciPodjetnike(niz),
+  ]);
+
+  return [...politiki, ...podjetniki];
 }

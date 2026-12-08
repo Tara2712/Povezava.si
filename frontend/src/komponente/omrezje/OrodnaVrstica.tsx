@@ -1,5 +1,5 @@
 import IskalnikSubjektov from "./IskalnikSubjektov";
-import { isciPodjetja, isciPolitike } from "../../storitve/omrezje";
+import { isciPodjetja, isciOsebe } from "../../storitve/omrezje";
 import type { RezultatIskanja } from "../../storitve/omrezje";
 import "./OrodnaVrstica.css";
 
@@ -22,7 +22,7 @@ function OrodnaVrstica({ dodaniId, priIzbiri }: OrodnaVrsticaProps) {
       <IskalnikSubjektov
         placeholder="Oseba"
         ariaOznaka="Iskanje osebe"
-        iskanje={isciPolitike}
+        iskanje={isciOsebe}
         dodaniId={dodaniId}
         priIzbiri={priIzbiri}
       />
