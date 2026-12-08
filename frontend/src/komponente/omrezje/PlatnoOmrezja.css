@@ -204,20 +204,6 @@
   background: var(--green-light);
 }
 
-.omrezje-opomba {
-  position: absolute;
-  z-index: 3;
-  width: 150px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  color: var(--ink);
-  background: var(--white);
-  box-shadow: 0 5px 20px rgba(35, 71, 53, 0.06);
-  font-size: 10px;
-  line-height: 1.6;
-  transform: translate(-50%, -50%);
-}
 .omrezje-spodaj {
   display: grid;
   grid-template-columns: minmax(200px, 1fr) minmax(260px, 1.4fr);
@@ -296,9 +282,6 @@
     grid-template-columns: 1fr;
   }
 
-  .omrezje-opomba {
-    width: 110px;
-  }
 
   .omrezje-vozlisce {
     padding: 7px;
@@ -313,4 +296,33 @@
   .omrezje-vozlisce small {
     font-size: 8px;
   }
+}
+.omrezje-graf.pripenjanje .omrezje-vozlisce {
+  cursor: copy;
+  border-color: var(--green);
+  border-style: dashed;
+}
+
+.omrezje-graf.pripenjanje .omrezje-vozlisce:hover {
+  box-shadow: 0 0 0 3px var(--green-light), 0 8px 25px rgba(35, 71, 53, 0.07);
+}
+
+.omrezje-graf.pripenjanje .omrezje-vozlisce-puscica {
+  display: none;
+}
+
+.omrezje-namig {
+  position: absolute;
+  z-index: 4;
+  top: 14px;
+  left: 50%;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 4px;
+  color: white;
+  background: var(--green);
+  box-shadow: 0 5px 20px rgba(35, 71, 53, 0.15);
+  font-size: 12px;
+  font-weight: 650;
+  transform: translateX(-50%);
 }

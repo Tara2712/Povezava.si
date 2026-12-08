@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import VozlisceOmrezja from "./VozlisceOmrezja";
 import OznakaPovezave from "./OznakaPovezave";
+import KarticaOpombe from "./KarticaOpombe";
 import Legenda from "./Legenda";
 import ZapiskiOmrezja from "./ZapiskiOmrezja";
 import type { OpombaOmrezja, PovezavaOmrezja, Vozlisce } from "../../podatki/omrezje";
@@ -10,7 +11,13 @@ import "./PlatnoOmrezja.css";
 interface PlatnoOmrezjaProps {
   vozlisca: Vozlisce[];
   povezave: PovezavaOmrezja[];
-  opombe?: OpombaOmrezja[];
+  opombe: OpombaOmrezja[];
+  pripenjanje: boolean;
+  priPripetjuOpombe: (vozlisceId: string) => string | null;
+  priPreklicuPripenjanja: () => void;
+  priBesediluOpombe: (opombaId: string, besedilo: string) => void;
+  priPremikuOpombe: (opombaId: string, x: number, y: number) => void;
+  priBrisanjuOpombe: (opombaId: string) => void;
   priPovezavi: (izId: string, vId: string) => string | null;
   priOznaki: (povezavaId: string, oznaka: string) => void;
   priBrisanjuPovezave: (povezavaId: string) => void;
@@ -53,7 +60,13 @@ function robVozlisca(od: Tocka, do_: Tocka, polSirine: number, polVisine: number
 function PlatnoOmrezja({
   vozlisca,
   povezave,
-  opombe = [],
+  opombe,
+  pripenjanje,
+  priPripetjuOpombe,
+  priPreklicuPripenjanja,
+  priBesediluOpombe,
+  priPremikuOpombe,
+  priBrisanjuOpombe,
   priPovezavi,
   priOznaki,
   priBrisanjuPovezave,
@@ -62,6 +75,7 @@ function PlatnoOmrezja({
   const [mere, setMere] = useState<Mere>(PRAZNE_MERE);
   const [povlek, setPovlek] = useState<Povlek | null>(null);
   const [urejanjeId, setUrejanjeId] = useState<string | null>(null);
+  const [urejanjeOpombeId, setUrejanjeOpombeId] = useState<string | null>(null);
   const grafRef = useRef<HTMLDivElement>(null);
 
   const izId = povlek?.izId ?? null;
@@ -172,6 +186,22 @@ function PlatnoOmrezja({
     };
   }, [izId, priPovezavi]);
 
+  useEffect(() => {
+    if (!pripenjanje) return;
+
+    function preklic(dogodek: KeyboardEvent) {
+      if (dogodek.key === "Escape") priPreklicuPripenjanja();
+    }
+
+    window.addEventListener("keydown", preklic);
+    return () => window.removeEventListener("keydown", preklic);
+  }, [pripenjanje, priPreklicuPripenjanja]);
+
+  function pripniOpombo(vozlisceId: string) {
+    const novaId = priPripetjuOpombe(vozlisceId);
+    if (novaId) setUrejanjeOpombeId(novaId);
+  }
+
   function zacniPovezavo(dogodek: PointerEvent<HTMLButtonElement>, id: string) {
     const okvir = grafRef.current?.getBoundingClientRect();
     if (!okvir) return;
@@ -206,10 +236,22 @@ function PlatnoOmrezja({
       </div>
 
       <div
-        className={povlek ? "omrezje-graf povlecenje" : "omrezje-graf"}
+        className={
+          povlek
+            ? "omrezje-graf povlecenje"
+            : pripenjanje
+              ? "omrezje-graf pripenjanje"
+              : "omrezje-graf"
+        }
         ref={grafRef}
         aria-label="Graf omrežja"
       >
+        {pripenjanje && (
+          <p className="omrezje-namig">
+            Kliknite element, na katerega želite pripeti opombo (Esc prekliče)
+          </p>
+        )}
+
         {vozlisca.length === 0 && (
           <p className="omrezje-prazno">
             Z iskanjem zgoraj dodajte podjetja in osebe v omrežje.
@@ -256,16 +298,20 @@ function PlatnoOmrezja({
             const vozlisce = najdiVozlisce(opomba.vozlisceId);
             if (!vozlisce) return null;
 
-            const sredina = sredisce(vozlisce);
+            const sredinaOpombe = {
+              x: (opomba.x / 100) * mere.sirina,
+              y: (opomba.y / 100) * mere.visina,
+            };
+            const zacetek = rob(vozlisce, sredinaOpombe);
 
             return (
               <line
                 className="omrezje-povezava-opomba"
                 key={opomba.id}
-                x1={sredina.x}
-                y1={sredina.y}
-                x2={(opomba.x / 100) * mere.sirina}
-                y2={(opomba.y / 100) * mere.visina}
+                x1={zacetek.x}
+                y1={zacetek.y}
+                x2={sredinaOpombe.x}
+                y2={sredinaOpombe.y}
               />
             );
           })}
@@ -283,13 +329,23 @@ function PlatnoOmrezja({
         </svg>
 
         {opombe.map((opomba) => (
-          <div
-            className="omrezje-opomba"
+          <KarticaOpombe
             key={opomba.id}
-            style={{ left: `${opomba.x}%`, top: `${opomba.y}%` }}
-          >
-            {opomba.besedilo}
-          </div>
+            opomba={opomba}
+            grafRef={grafRef}
+            urejanje={urejanjeOpombeId === opomba.id}
+            priZacetkuUrejanja={() => setUrejanjeOpombeId(opomba.id)}
+            priShranitvi={(besedilo) => {
+              priBesediluOpombe(opomba.id, besedilo);
+              setUrejanjeOpombeId(null);
+            }}
+            priPreklicu={() => {
+              if (!opomba.besedilo) priBrisanjuOpombe(opomba.id);
+              setUrejanjeOpombeId(null);
+            }}
+            priBrisanju={() => priBrisanjuOpombe(opomba.id)}
+            priPremiku={(x, y) => priPremikuOpombe(opomba.id, x, y)}
+          />
         ))}
 
         {povezave.map((povezava) => {
@@ -323,6 +379,7 @@ function PlatnoOmrezja({
             vozlisce={vozlisce}
             jeCilj={povlek?.ciljId === vozlisce.id}
             priZacetkuPovezave={zacniPovezavo}
+            priKliku={pripenjanje ? () => pripniOpombo(vozlisce.id) : undefined}
           />
         ))}
       </div>
