@@ -1,20 +1,26 @@
+import type { PointerEvent } from "react";
 import IkonaOseba from "../vizualizacije/IkonaOseba";
 import IkonaPodjetje from "../vizualizacije/IkonaPodjetje";
 import type { Vozlisce } from "../../podatki/omrezje";
 
 interface VozlisceOmrezjaProps {
   vozlisce: Vozlisce;
+  jeCilj: boolean;
+  priZacetkuPovezave: (dogodek: PointerEvent<HTMLButtonElement>, id: string) => void;
 }
 
-function VozlisceOmrezja({ vozlisce }: VozlisceOmrezjaProps) {
+function VozlisceOmrezja({ vozlisce, jeCilj, priZacetkuPovezave }: VozlisceOmrezjaProps) {
   const jeOseba = vozlisce.vrsta === "oseba";
-  const razred =
-    vozlisce.izvor === "uporabnik"
-      ? "omrezje-vozlisce omrezje-vozlisce-dodano"
-      : "omrezje-vozlisce";
+  let razred = "omrezje-vozlisce";
+  if (vozlisce.izvor === "uporabnik") razred += " omrezje-vozlisce-dodano";
+  if (jeCilj) razred += " omrezje-vozlisce-cilj";
 
   return (
-    <div className={razred} style={{ left: `${vozlisce.x}%`, top: `${vozlisce.y}%` }}>
+    <div
+      className={razred}
+      data-vozlisce-id={vozlisce.id}
+      style={{ left: `${vozlisce.x}%`, top: `${vozlisce.y}%` }}
+    >
       <span className="omrezje-vozlisce-ikona">
         {jeOseba ? <IkonaOseba velikost={16} /> : <IkonaPodjetje velikost={16} />}
       </span>
@@ -22,6 +28,16 @@ function VozlisceOmrezja({ vozlisce }: VozlisceOmrezjaProps) {
         <strong title={vozlisce.ime}>{vozlisce.ime}</strong>
         <small>{jeOseba ? "Oseba" : "Podjetje"}</small>
       </div>
+
+      <button
+        className="omrezje-vozlisce-puscica"
+        type="button"
+        aria-label={`Povleci povezavo iz: ${vozlisce.ime}`}
+        title="Povleci do drugega elementa"
+        onPointerDown={(dogodek) => priZacetkuPovezave(dogodek, vozlisce.id)}
+      >
+        →
+      </button>
     </div>
   );
 }
