@@ -7,9 +7,15 @@ interface VozlisceOmrezjaProps {
   vozlisce: Vozlisce;
   jeCilj: boolean;
   priZacetkuPovezave: (dogodek: PointerEvent<HTMLButtonElement>, id: string) => void;
+  priKliku?: () => void;
 }
 
-function VozlisceOmrezja({ vozlisce, jeCilj, priZacetkuPovezave }: VozlisceOmrezjaProps) {
+function VozlisceOmrezja({
+  vozlisce,
+  jeCilj,
+  priZacetkuPovezave,
+  priKliku,
+}: VozlisceOmrezjaProps) {
   const jeOseba = vozlisce.vrsta === "oseba";
   let razred = "omrezje-vozlisce";
   if (vozlisce.izvor === "uporabnik") razred += " omrezje-vozlisce-dodano";
@@ -19,6 +25,7 @@ function VozlisceOmrezja({ vozlisce, jeCilj, priZacetkuPovezave }: VozlisceOmrez
     <div
       className={razred}
       data-vozlisce-id={vozlisce.id}
+      onClick={priKliku}
       style={{ left: `${vozlisce.x}%`, top: `${vozlisce.y}%` }}
     >
       <span className="omrezje-vozlisce-ikona">
