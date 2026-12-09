@@ -1,11 +1,19 @@
 import { pridobiSupabase, pridobiSupabaseUporabnika } from "../supabase";
-import type { PodatkiOmrezja, VrstaVozlisca } from "../podatki/omrezje";
+import { TIPI_OSEB } from "../podatki/omrezje";
+import type {
+  IzvorVozlisca,
+  NovaOseba,
+  NovoPodjetje,
+  PodatkiOmrezja,
+  VrstaVozlisca,
+} from "../podatki/omrezje";
 
 export interface RezultatIskanja {
   id: string;
   ime: string;
   vrsta: VrstaVozlisca;
   podrobnost: string;
+  izvor?: IzvorVozlisca;
 }
 
 interface PodjetjeVrstica {
@@ -20,6 +28,22 @@ interface PolitikVrstica {
   priimek: string | null;
   polno_ime: string | null;
   poslanska_skupina: string | null;
+}
+
+interface UporabniskaOsebaVrstica {
+  id: number;
+  ime: string;
+  priimek: string;
+  tip: string;
+  poklic: string | null;
+  organizacija: string | null;
+}
+
+interface UporabniskoPodjetjeVrstica {
+  id: number;
+  naziv: string;
+  maticna_stevilka: string | null;
+  kraj: string | null;
 }
 
 interface PridruzenoPodjetje {
@@ -40,7 +64,7 @@ function pocistiNiz(niz: string): string {
   return niz.replace(/[%_\\,()"]/g, " ").trim();
 }
 
-export async function isciPodjetja(niz: string): Promise<RezultatIskanja[]> {
+async function isciPodjetjaIzBaze(niz: string): Promise<RezultatIskanja[]> {
   const iskalniNiz = pocistiNiz(niz);
   if (!iskalniNiz) return [];
 
@@ -135,13 +159,178 @@ export async function isciPodjetnike(niz: string): Promise<RezultatIskanja[]> {
   }));
 }
 
+function oznakaTipaOsebe(tip: string): string {
+  return TIPI_OSEB.find((t) => t.vrednost === tip)?.oznaka ?? prvaVelika(tip);
+}
+
+function izUporabniskeOsebe(oseba: UporabniskaOsebaVrstica): RezultatIskanja {
+  const podrobnost = [oznakaTipaOsebe(oseba.tip), oseba.poklic, oseba.organizacija]
+    .filter(Boolean)
+    .join(" · ");
+
+  return {
+    id: `uporabnik-${oseba.id}`,
+    ime: `${oseba.ime} ${oseba.priimek}`.trim(),
+    vrsta: "oseba",
+    podrobnost,
+    izvor: "uporabnik",
+  };
+}
+
+const STOLPCI_UPORABNISKE_OSEBE = "id, ime, priimek, tip, poklic, organizacija";
+
+export async function isciUporabniskeOsebe(niz: string): Promise<RezultatIskanja[]> {
+  const besede = pocistiNiz(niz).split(/\s+/).filter(Boolean);
+  if (besede.length === 0) return [];
+
+  let poizvedba = pridobiSupabaseUporabnika()
+    .schema("gold")
+    .from("uporabniske_osebe")
+    .select(STOLPCI_UPORABNISKE_OSEBE);
+
+  for (const beseda of besede) {
+    poizvedba = poizvedba.or(`ime.ilike.%${beseda}%,priimek.ilike.%${beseda}%`);
+  }
+
+  const { data, error } = await poizvedba.order("priimek").limit(NAJVEC_REZULTATOV);
+
+  if (error) throw error;
+
+  return (data ?? []).map((oseba: UporabniskaOsebaVrstica) => izUporabniskeOsebe(oseba));
+}
+
 export async function isciOsebe(niz: string): Promise<RezultatIskanja[]> {
-  const [politiki, podjetniki] = await Promise.all([
+  const [politiki, podjetniki, uporabniske] = await Promise.allSettled([
     isciPolitike(niz),
     isciPodjetnike(niz),
+    isciUporabniskeOsebe(niz),
   ]);
 
-  return [...politiki, ...podjetniki];
+  if (
+    politiki.status === "rejected" &&
+    podjetniki.status === "rejected" &&
+    uporabniske.status === "rejected"
+  ) {
+    throw politiki.reason;
+  }
+
+  const rezultati: RezultatIskanja[] = [];
+  for (const iskanje of [uporabniske, politiki, podjetniki]) {
+    if (iskanje.status === "fulfilled") rezultati.push(...iskanje.value);
+    else console.error(iskanje.reason);
+  }
+
+  return rezultati;
+}
+
+const STOLPCI_UPORABNISKA_PODJETJA = "id, naziv, maticna_stevilka, kraj";
+
+function izUporabniskegaPodjetja(podjetje: UporabniskoPodjetjeVrstica): RezultatIskanja {
+  const podrobnost = [podjetje.kraj, podjetje.maticna_stevilka].filter(Boolean).join(" · ");
+
+  return {
+    id: `uporabnik-podjetje-${podjetje.id}`,
+    ime: podjetje.naziv,
+    vrsta: "podjetje",
+    podrobnost: podrobnost || "Podjetje",
+    izvor: "uporabnik",
+  };
+}
+
+async function isciUporabniskaPodjetja(niz: string): Promise<RezultatIskanja[]> {
+  const besede = pocistiNiz(niz).split(/\s+/).filter(Boolean);
+  if (besede.length === 0) return [];
+
+  let poizvedba = pridobiSupabaseUporabnika()
+    .schema("gold")
+    .from("uporabniska_podjetja")
+    .select(STOLPCI_UPORABNISKA_PODJETJA);
+
+  for (const beseda of besede) {
+    poizvedba = poizvedba.or(`naziv.ilike.%${beseda}%,maticna_stevilka.ilike.%${beseda}%`);
+  }
+
+  const { data, error } = await poizvedba.order("naziv").limit(NAJVEC_REZULTATOV);
+
+  if (error) throw error;
+
+  return (data ?? []).map((podjetje: UporabniskoPodjetjeVrstica) =>
+    izUporabniskegaPodjetja(podjetje),
+  );
+}
+
+export async function isciPodjetja(niz: string): Promise<RezultatIskanja[]> {
+  const [izBaze, uporabniska] = await Promise.allSettled([
+    isciPodjetjaIzBaze(niz),
+    isciUporabniskaPodjetja(niz),
+  ]);
+
+  if (izBaze.status === "rejected" && uporabniska.status === "rejected") {
+    throw izBaze.reason;
+  }
+
+  const rezultati: RezultatIskanja[] = [];
+  for (const iskanje of [uporabniska, izBaze]) {
+    if (iskanje.status === "fulfilled") rezultati.push(...iskanje.value);
+    else console.error(iskanje.reason);
+  }
+
+  return rezultati;
+}
+
+function neprazno(vrednost: string): string | null {
+  const ociscena = vrednost.trim();
+  return ociscena === "" ? null : ociscena;
+}
+
+export async function dodajOsebo(oseba: NovaOseba): Promise<RezultatIskanja> {
+  const { data, error } = await pridobiSupabaseUporabnika()
+    .schema("gold")
+    .from("uporabniske_osebe")
+    .insert({
+      ime: oseba.ime.trim(),
+      priimek: oseba.priimek.trim(),
+      tip: oseba.tip,
+      poklic: neprazno(oseba.poklic),
+      organizacija: neprazno(oseba.organizacija),
+      kraj: neprazno(oseba.kraj),
+      drzava: neprazno(oseba.drzava),
+      opis: neprazno(oseba.opis),
+      vir_url: neprazno(oseba.virUrl),
+    })
+    .select(STOLPCI_UPORABNISKE_OSEBE)
+    .single();
+
+  if (error) throw error;
+
+  return izUporabniskeOsebe(data as UporabniskaOsebaVrstica);
+}
+
+export async function dodajPodjetje(podjetje: NovoPodjetje): Promise<RezultatIskanja> {
+  const { data, error } = await pridobiSupabaseUporabnika()
+    .schema("gold")
+    .from("uporabniska_podjetja")
+    .insert({
+      naziv: podjetje.naziv.trim(),
+      maticna_stevilka: neprazno(podjetje.maticnaStevilka),
+      davcna_stevilka: neprazno(podjetje.davcnaStevilka),
+      dejavnost: neprazno(podjetje.dejavnost),
+      naslov: neprazno(podjetje.naslov),
+      posta: neprazno(podjetje.posta),
+      kraj: neprazno(podjetje.kraj),
+      drzava: neprazno(podjetje.drzava),
+      spletna_stran: neprazno(podjetje.spletnaStran),
+      email: neprazno(podjetje.email),
+      telefon: neprazno(podjetje.telefon),
+      opis: neprazno(podjetje.opis),
+      vir_url: neprazno(podjetje.virUrl),
+    })
+    .select(STOLPCI_UPORABNISKA_PODJETJA)
+    .single();
+
+  if (error) throw error;
+
+  return izUporabniskegaPodjetja(data as UporabniskoPodjetjeVrstica);
 }
 
 export async function shraniOmrezje(

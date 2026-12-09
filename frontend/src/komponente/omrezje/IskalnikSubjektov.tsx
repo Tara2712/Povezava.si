@@ -12,6 +12,13 @@ interface IskalnikSubjektovProps {
   iskanje: (niz: string) => Promise<RezultatIskanja[]>;
   dodaniId: string[];
   priIzbiri: (rezultat: RezultatIskanja) => void;
+  dodajanje?: DodajanjeSubjekta;
+}
+
+interface DodajanjeSubjekta {
+  naslov: string;
+  podnaslov: string;
+  priKliku: (iskalniNiz: string) => void;
 }
 
 function IskalnikSubjektov({
@@ -20,6 +27,7 @@ function IskalnikSubjektov({
   iskanje,
   dodaniId,
   priIzbiri,
+  dodajanje,
 }: IskalnikSubjektovProps) {
   const [vnos, setVnos] = useState("");
   const [rezultati, setRezultati] = useState<RezultatIskanja[]>([]);
@@ -65,6 +73,12 @@ function IskalnikSubjektov({
     setJeOdprt(false);
   }
 
+  function dodaj(dodajanjeSubjekta: DodajanjeSubjekta) {
+    dodajanjeSubjekta.priKliku(iskalniNiz);
+    setVnos("");
+    setJeOdprt(false);
+  }
+
   return (
     <div
       className="omrezje-iskalnik"
@@ -96,35 +110,61 @@ function IskalnikSubjektov({
           className="omrezje-rezultati"
           onMouseDown={(e) => e.preventDefault()}
         >
-          {nalaganje && <p className="omrezje-rezultati-sporocilo">Iščem ...</p>}
+          <div className="omrezje-rezultati-seznam">
+            {nalaganje && <p className="omrezje-rezultati-sporocilo">Iščem ...</p>}
 
-          {!nalaganje && napaka && (
-            <p className="omrezje-rezultati-sporocilo omrezje-rezultati-napaka">{napaka}</p>
-          )}
+            {!nalaganje && napaka && (
+              <p className="omrezje-rezultati-sporocilo omrezje-rezultati-napaka">{napaka}</p>
+            )}
 
-          {!nalaganje && !napaka && rezultati.length === 0 && (
-            <p className="omrezje-rezultati-sporocilo">Ni zadetkov.</p>
-          )}
+            {!nalaganje && !napaka && rezultati.length === 0 && (
+              <p className="omrezje-rezultati-sporocilo">Ni zadetkov.</p>
+            )}
 
-          {!nalaganje && !napaka && rezultati.length > 0 && (
-            <ul>
-              {rezultati.map((rezultat) => {
-                const jeDodan = dodaniId.includes(rezultat.id);
+            {!nalaganje && !napaka && rezultati.length > 0 && (
+              <ul>
+                {rezultati.map((rezultat) => {
+                  const jeDodan = dodaniId.includes(rezultat.id);
+                  const jeUporabniski = rezultat.izvor === "uporabnik";
 
-                return (
-                  <li key={rezultat.id}>
-                    <button
-                      type="button"
-                      disabled={jeDodan}
-                      onClick={() => izberi(rezultat)}
-                    >
-                      <strong>{rezultat.ime}</strong>
-                      <small>{jeDodan ? "Že dodano v omrežje" : rezultat.podrobnost}</small>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+                  return (
+                    <li key={rezultat.id}>
+                      <button
+                        type="button"
+                        disabled={jeDodan}
+                        onClick={() => izberi(rezultat)}
+                      >
+                        <span className="omrezje-rezultat-vrstica">
+                          <strong>{rezultat.ime}</strong>
+                          <span
+                            className={`omrezje-rezultat-izvor${jeUporabniski ? " omrezje-rezultat-izvor-uporabnik" : ""}`}
+                          >
+                            {jeUporabniski ? "Dodano od uporabnika" : "Baza"}
+                          </span>
+                        </span>
+                        <small>{jeDodan ? "Že dodano v omrežje" : rezultat.podrobnost}</small>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+
+          {dodajanje && (
+            <button
+              type="button"
+              className="omrezje-rezultati-dodaj"
+              onClick={() => dodaj(dodajanje)}
+            >
+              <span className="omrezje-rezultati-dodaj-ikona" aria-hidden="true">
+                +
+              </span>
+              <span className="omrezje-rezultati-dodaj-besedilo">
+                <strong>{dodajanje.naslov}</strong>
+                <small>{dodajanje.podnaslov}</small>
+              </span>
+            </button>
           )}
         </div>
       )}

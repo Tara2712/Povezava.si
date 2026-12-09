@@ -162,7 +162,7 @@ function Omrezje() {
           id: rezultat.id,
           ime: rezultat.ime,
           vrsta: rezultat.vrsta,
-          izvor: "baza",
+          izvor: rezultat.izvor ?? "baza",
           ...izracunajPolozaj(prejsnja.length),
         },
       ];
