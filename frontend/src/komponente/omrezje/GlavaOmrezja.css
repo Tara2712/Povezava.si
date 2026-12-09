@@ -1,0 +1,118 @@
+.omrezje-glava {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.omrezje-naslov-vrstica {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: -8px;
+  cursor: text;
+}
+
+.omrezje-naslov-okvir {
+  position: relative;
+  min-width: 0;
+  max-width: calc(100% - 30px);
+  display: inline-grid;
+}
+
+.omrezje-naslov-okvir::after,
+.omrezje-naslov {
+  grid-area: 1 / 1;
+  min-width: 0;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -1px;
+}
+
+.omrezje-naslov-okvir::after {
+  content: attr(data-vrednost) " ";
+  overflow: hidden;
+  visibility: hidden;
+  white-space: pre;
+}
+
+.omrezje-naslov {
+  width: 0;
+  min-width: 100%;
+  margin: 0;
+  border-radius: 4px;
+  color: var(--ink);
+  background: transparent;
+  font-family: inherit;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.omrezje-naslov-ikona {
+  display: inline-flex;
+  flex: none;
+  color: var(--muted);
+  transition: color 0.2s;
+}
+
+.omrezje-naslov-vrstica:hover .omrezje-naslov-ikona,
+.omrezje-naslov-vrstica:focus-within .omrezje-naslov-ikona {
+  color: var(--green);
+}
+
+.omrezje-naslov:hover {
+  border-color: var(--line);
+}
+
+.omrezje-naslov:focus {
+  outline: 2px solid var(--green-light);
+  border-color: var(--green);
+  background: var(--white);
+}
+
+.omrezje-glava-desno {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.omrezje-stanje {
+  max-width: 280px;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.omrezje-stanje.napaka {
+  color: #b3261e;
+}
+
+.omrezje-glava .omrezje-gumb:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+  .omrezje-glava {
+    flex-wrap: wrap;
+  }
+
+  .omrezje-naslov-vrstica {
+    flex-basis: 100%;
+  }
+
+  .omrezje-naslov-okvir::after,
+  .omrezje-naslov {
+    font-size: 24px;
+  }
+
+  .omrezje-glava-desno {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

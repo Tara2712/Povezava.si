@@ -1,0 +1,58 @@
+.omrezje-stranska {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 28px 24px;
+  border-right: 1px solid var(--line);
+  background: var(--white);
+}
+
+.omrezje-stranska-navigacija {
+  width: 100%;
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+}
+
+.omrezje-stranska-navigacija a {
+  padding: 11px 12px;
+  border-radius: 4px;
+  color: #536059;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s, background 0.2s;
+}
+
+.omrezje-stranska-navigacija a:hover {
+  color: var(--green);
+}
+
+.omrezje-stranska-navigacija a.aktivna {
+  color: var(--green);
+  background: var(--green-light);
+}
+
+@media (max-width: 700px) {
+  .omrezje-stranska {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+    padding: 16px 18px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .omrezje-stranska .eyebrow {
+    display: none;
+  }
+
+  .omrezje-stranska-navigacija {
+    width: auto;
+    display: flex;
+    gap: 4px;
+    margin-top: 0;
+  }
+}

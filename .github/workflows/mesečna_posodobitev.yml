@@ -1,0 +1,96 @@
+name: Mesečna posodobitev podjetij
+
+on:
+  schedule:
+    - cron: "23 1 1-7 * *"    # 1.-7. v mesecu 
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Največ podjetij (prazno = vsa)"
+        default: "20"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mesecna-posodobitev
+
+jobs:
+  posodobitev:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Namesti odvisnosti
+        run: |
+          pip install "psycopg[binary]" playwright
+          playwright install --with-deps chromium
+
+      - name: Preveri povezavo z bazo
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Manjka skrivnost SUPABASE_DB_URL."
+            exit 1
+          fi
+          psql "$SUPABASE_DB_URL" -c "SELECT 1"
+
+      - name: Preveri dostop do AJPES
+        run: |
+          for poskus in 1 2 3; do
+            python backend/python/ajpes_delavci.py --diagnostika 5023912000 && exit 0
+            sleep 60
+          done
+          echo "::error::AJPES ni dosegljiv, zajem se ne zažene."
+          exit 1
+
+      - name: "Bronze: zajem z AJPES"
+        env:
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          argumenti=(--min-starost-dni 20)
+          if [ -n "$LIMIT" ]; then argumenti+=(--limit "$LIMIT"); fi
+
+          koda=0
+          timeout --signal=INT --kill-after=60s 320m \
+            python backend/python/ajpes_delavci.py "${argumenti[@]}" || koda=$?
+
+          # 124/137 = potekel je čas; naslednji zagon nadaljuje
+          if [ "$koda" -eq 124 ] || [ "$koda" -eq 137 ]; then
+            echo "::notice::Čas je potekel, naslednji zagon nadaljuje."
+            exit 0
+          fi
+          exit "$koda"
+
+      - name: Preveri kakovost zajema
+        run: |
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          DECLARE
+              vseh  BIGINT;
+              slabih BIGINT;
+          BEGIN
+              SELECT count(*), count(*) FILTER (WHERE status = 'ni_najdeno')
+              INTO vseh, slabih
+              FROM bronze.preverjanja
+              WHERE vir = 'ajpes' AND preverjeno_ob > now() - interval '6 hours';
+
+              RAISE NOTICE 'Preverjenih: %, od tega ni_najdeno: %', vseh, slabih;
+              IF vseh >= 100 AND slabih > vseh / 2 THEN
+                  RAISE EXCEPTION 'Več kot polovica podjetij ni bila najdena, AJPES verjetno blokira zajem.';
+              END IF;
+          END $$;
+          SQL
+
+      - name: "Silver in gold: osvežitev"
+        run: |
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 --single-transaction \
+            -c "SET LOCAL statement_timeout = '15min'" \
+            -c "SELECT silver.osvezi_podjetja()" \
+            -c "SELECT gold.osvezi_podjetja()"

@@ -1,25 +1,26 @@
 import argparse  #branje argumentov iz terminala
 import asyncio  #več strani hkratno obdeluje
-import csv
+import hashlib
 import logging  #izpisovanje info.
 import os  
 import random
 import re
 import time
 from pathlib import Path  #pot do datotek
-from typing import Dict, List, Set
+from typing import Dict, List
 from urllib.parse import urljoin  #url
 
-import pandas as pd
+import psycopg
+from psycopg.types.json import Jsonb
 from playwright.async_api import async_playwright  #odpiranje strani brskalnika
 
-VHODNA_DATOTEKA = "opsiprs.csv"
-IZHODNA_DATOTEKA = "ajpes_osebe.csv"
 AJPES_URL = "https://www.ajpes.si/"
+VIR = "ajpes"  # vrednost stolpca bronze.zajemi.vir
 
 ST_DELAVCEV = 5
 VELIKOST_VRSTE = 500
-SHRANI_NA_VSAKIH = 50
+IZPIS_NA_VSAKIH = 50
+PRIVZETA_MIN_STAROST_DNI = 30
 ST_POSKUSOV = 3
 ZAKASNITEV_MIN = 0.2
 ZAKASNITEV_MAX = 0.8
@@ -27,7 +28,6 @@ ZAKASNITEV_MAX = 0.8
 STATUS_OK = "ok"
 STATUS_NI_NAJDENO = "ni_najdeno"
 STATUS_NAPAKA = "napaka"
-KONCNI_STATUSI = {STATUS_OK, STATUS_NI_NAJDENO}
 
 STOLPEC_MATICNA = "Matična številka podjetja"
 STOLPEC_STATUS = "Status zajema"
@@ -45,6 +45,18 @@ STOLPCI_IZHODA = [
     "Zastopniki",
 ]
 
+
+POLJA_V_JSON = {
+    "Telefon": "telefon",
+    "Email": "email",
+    "Datum vpisa": "datum_vpisa",
+    "Status aktivnosti": "status_aktivnosti",
+    "Velikost": "velikost",
+    "Glavna dejavnost": "glavna_dejavnost",
+    "Ustanovitelji": "ustanovitelji",
+    "Zastopniki": "zastopniki",
+}
+POLJA_ZA_SHA = list(POLJA_V_JSON)
 
 OZNAKA_V_STOLPEC = {
     "telefon": "Telefon",
@@ -117,59 +129,85 @@ class PodjetjeNiNajdeno(Exception):
 
 
 
-def preberi_vhodni_csv(pot: str) -> pd.DataFrame:
-    """Prebere CSV in preizkusi več kodiranj. Vse vrednosti so besedilo."""
-    if not os.path.exists(pot):
-        raise FileNotFoundError(
-            f"Vhodna datoteka '{pot}' ne obstaja (iščem v: {Path.cwd()}). "
-            "Podajte pot z --vhod."
-        )
+def pridobi_maticne(povezava, limit, min_starost_dni: int) -> List[str]:
+    """Matične številke iz bronze.opsi, ki jih je treba (ponovno) zajeti.
 
-    kodiranja = ["utf-8-sig", "utf-16", "cp1250", "latin1"]
-    zadnja_napaka = None
-    for kodiranje in kodiranja:
-        try:
-            df = pd.read_csv(
-                pot,
-                encoding=kodiranje,
-                sep=None,
-                engine="python",
-                dtype=str,
-                on_bad_lines="warn",
+    Najprej pridejo še nikoli preverjena podjetja, nato tista z najstarejšim
+    preverjanjem. Podjetja, preverjena pred manj kot min_starost_dni, se preskočijo.
+    Napake se ne beležijo kot preverjanje, zato se ob naslednjem zagonu ponovijo.
+    Poslovne enote se izpustijo, ker jih iskanje na AJPES ne najde.
+    """
+    poizvedba = """
+        SELECT o.maticna
+        FROM (SELECT DISTINCT "Matična številka" AS maticna
+              FROM bronze.opsi
+              WHERE "Matična številka" IS NOT NULL
+                AND "Pravnoorganizacijska oblika" IS DISTINCT FROM 'Poslovna enota') o
+        LEFT JOIN bronze.preverjanja p
+               ON p.vir = %s AND p.kljuc = o.maticna::text
+        WHERE p.preverjeno_ob IS NULL
+           OR p.preverjeno_ob < now() - make_interval(days => %s)
+        ORDER BY p.preverjeno_ob NULLS FIRST, o.maticna
+    """
+    parametri = [VIR, min_starost_dni]
+    if limit is not None:
+        poizvedba += " LIMIT %s"
+        parametri.append(limit)
+    vrstice = povezava.execute(poizvedba, parametri).fetchall()
+    return [str(v[0]) for v in vrstice]
+
+
+def izracunaj_sha256(podatki: Dict[str, str]) -> str:
+    """Hash vsebine zajema (status + vsa polja v stalnem vrstnem redu), za zaznavo sprememb.
+    Enako je izračunan v SQL migraciji, zato morata ostati usklajena."""
+    deli = [podatki[STOLPEC_STATUS]] + [podatki.get(s) or "" for s in POLJA_ZA_SHA]
+    return hashlib.sha256("\x1f".join(deli).encode("utf-8")).hexdigest()
+
+
+def v_json(podatki: Dict[str, str]) -> Dict[str, object]:
+    """Zajem v obliki za stolpec 'podatki' (prazna polja so null)."""
+    zapis = {"status_zajema": podatki[STOLPEC_STATUS]}
+    for stolpec, kljuc in POLJA_V_JSON.items():
+        zapis[kljuc] = podatki.get(stolpec) or None
+    return zapis
+
+
+def shrani_zajem(povezava, podatki: Dict[str, str]) -> bool:
+    """Zapiše zajem v bronze. Vrne True, če je bila dodana nova vrstica.
+
+    Nova vrstica nastane le, če se vsebina razlikuje od ZADNJEGA zajema tega podjetja
+    (ne od katerega koli prejšnjega, da se vrnitev na staro stanje pravilno zabeleži).
+    Čas preverjanja se vedno osveži v bronze.preverjanja.
+    """
+    kljuc = str(int(podatki[STOLPEC_MATICNA]))
+    status = podatki[STOLPEC_STATUS]
+    sha = izracunaj_sha256(podatki)
+
+    with povezava.transaction():
+        zadnji = povezava.execute(
+            """SELECT sha256 FROM bronze.zajemi
+               WHERE vir = %s AND kljuc = %s
+               ORDER BY zajeto_ob DESC, id DESC LIMIT 1""",
+            (VIR, kljuc),
+        ).fetchone()
+
+        nov = zadnji is None or zadnji[0] != sha
+        if nov:
+            povezava.execute(
+                """INSERT INTO bronze.zajemi (vir, kljuc, podatki, sha256)
+                   VALUES (%s, %s, %s, %s)""",
+                (VIR, kljuc, Jsonb(v_json(podatki)), sha),
             )
-            dnevnik.info("CSV prebran (kodiranje=%s, vrstic=%d)", kodiranje, len(df))
-            return df
-        except Exception as e:
-            zadnja_napaka = e
-    raise RuntimeError(f"CSV ni bilo mogoče prebrati. Zadnja napaka: {zadnja_napaka}")
 
-
-def normaliziraj_maticno(vrednost) -> str:
-    if pd.isna(vrednost):
-        return ""
-    s = str(vrednost).strip()
-    if s.endswith(".0"):
-        s = s[:-2]
-    return s
-
-
-def nalozi_obdelane_maticne(izhodna_pot: str) -> Set[str]:
-    """Vrne matične številke s končnim statusom. Napake se ob ponovnem zagonu ponovijo."""
-    if not os.path.exists(izhodna_pot) or os.path.getsize(izhodna_pot) == 0:
-        return set()
-
-    df = pd.read_csv(izhodna_pot, encoding="utf-8-sig", dtype=str)
-    if STOLPEC_STATUS not in df.columns or list(df.columns) != STOLPCI_IZHODA:
-        raise RuntimeError(
-            f"'{izhodna_pot}' ima drugačne stolpce kot trenutna skripta. "
-            "Preimenujte ali izbrišite datoteko ali podajte drug --izhod."
+        povezava.execute(
+            """INSERT INTO bronze.preverjanja (vir, kljuc, preverjeno_ob, status)
+               VALUES (%s, %s, now(), %s)
+               ON CONFLICT (vir, kljuc)
+               DO UPDATE SET preverjeno_ob = EXCLUDED.preverjeno_ob,
+                             status = EXCLUDED.status""",
+            (VIR, kljuc, status),
         )
-
-    koncni = df[df[STOLPEC_STATUS].isin(KONCNI_STATUSI)]
-    obdelane = set(koncni[STOLPEC_MATICNA].dropna().str.strip())
-    dnevnik.info("Že obdelanih (ok/ni_najdeno): %d", len(obdelane))
-    return obdelane
-
+    return nov
 
 
 def normaliziraj_oznako(oznaka: str) -> str:
@@ -200,7 +238,6 @@ def razvrsti_kontakte(podatki: Dict[str, str], besedilo: str) -> None:
             dodaj_vrednost(podatki, "Telefon", vrednost)
         elif vrsta in VRSTE_EMAIL:
             dodaj_vrednost(podatki, "Email", vrednost)
-        # telefaks namenoma izpuščen
 
 
 def razvrsti_pare(pari, maticna: str) -> Dict[str, str]:
@@ -212,7 +249,6 @@ def razvrsti_pare(pari, maticna: str) -> Dict[str, str]:
         if not besedilo:
             continue
 
-        # Vrstica s prazno oznako je nadaljevanje prejšnje (npr. druge dejavnosti).
         o = normaliziraj_oznako(oznaka) if oznaka else zadnja_oznaka
         zadnja_oznaka = o
 
@@ -292,7 +328,7 @@ async def zajemi_izpis(page) -> Dict[str, str]:
 
     await page.goto(urljoin(page.url, href), wait_until="domcontentloaded")
 
-# Počakaj CAPTCHA
+
     try:
         await page.wait_for_function(
             """() => {
@@ -407,46 +443,49 @@ def oblikuj_cas(sekunde: float) -> str:
     return f"{sekunde // 3600}h {sekunde % 3600 // 60:02d}m {sekunde % 60:02d}s"
 
 
-async def zapisovalec(vrsta_rezultatov: asyncio.Queue, izhodna_pot: str, skupaj: int):
-    datoteka_obstaja = os.path.exists(izhodna_pot) and os.path.getsize(izhodna_pot) > 0
-    zapisanih = 0
-    po_statusu = {STATUS_OK: 0, STATUS_NI_NAJDENO: 0, STATUS_NAPAKA: 0}
+async def zapisovalec(vrsta_rezultatov: asyncio.Queue, povezava, skupaj: int) -> Dict[str, int]:
+    """Jemlje rezultate delavcev in jih zapisuje v bazo. Zapisovanje teče v niti,
+    da ne blokira brskalnikov. Zapis, ki ne uspe, se zabeleži in zagon se nadaljuje."""
+    obdelanih = 0
+    stevci = {STATUS_OK: 0, STATUS_NI_NAJDENO: 0, STATUS_NAPAKA: 0,
+              "novih": 0, "nespremenjenih": 0, "napak_baze": 0}
     zacetek = time.monotonic()
 
-    with open(izhodna_pot, "a", newline="", encoding="utf-8-sig") as f:
-        pisec = csv.DictWriter(f, fieldnames=STOLPCI_IZHODA, extrasaction="ignore")
-        if not datoteka_obstaja:
-            pisec.writeheader()
-            f.flush()
-
-        while True:
-            vrstica = await vrsta_rezultatov.get()
-            if vrstica is None:
-                vrsta_rezultatov.task_done()
-                break
-
-            pisec.writerow(vrstica)
-            zapisanih += 1
-            po_statusu[vrstica[STOLPEC_STATUS]] += 1
-
-            if zapisanih % SHRANI_NA_VSAKIH == 0 or zapisanih == skupaj:
-                f.flush()
-                os.fsync(f.fileno())
-                pretekli = time.monotonic() - zacetek
-                hitrost = zapisanih / pretekli
-                preostalo = (skupaj - zapisanih) / hitrost if hitrost else 0
-                dnevnik.info(
-                    "%d/%d | %.2f/s | preteklo %s | preostalo ~%s | ok=%d ni=%d napake=%d",
-                    zapisanih, skupaj, hitrost,
-                    oblikuj_cas(pretekli), oblikuj_cas(preostalo),
-                    po_statusu[STATUS_OK], po_statusu[STATUS_NI_NAJDENO],
-                    po_statusu[STATUS_NAPAKA],
-                )
-
+    while True:
+        vrstica = await vrsta_rezultatov.get()
+        if vrstica is None:
             vrsta_rezultatov.task_done()
+            break
 
-        f.flush()
-        os.fsync(f.fileno())
+        status = vrstica[STOLPEC_STATUS]
+        stevci[status] += 1
+
+        if status != STATUS_NAPAKA:
+            try:
+                nov = await asyncio.to_thread(shrani_zajem, povezava, vrstica)
+                stevci["novih" if nov else "nespremenjenih"] += 1
+            except Exception as e:
+                stevci["napak_baze"] += 1
+                dnevnik.error("%s: zapis v bazo ni uspel: %s", vrstica[STOLPEC_MATICNA], e)
+
+        obdelanih += 1
+        if obdelanih % IZPIS_NA_VSAKIH == 0 or obdelanih == skupaj:
+            pretekli = time.monotonic() - zacetek
+            hitrost = obdelanih / pretekli if pretekli else 0
+            preostalo = (skupaj - obdelanih) / hitrost if hitrost else 0
+            dnevnik.info(
+                "%d/%d | %.2f/s | preteklo %s | preostalo ~%s | ok=%d ni=%d napake=%d | "
+                "novih=%d nespremenjenih=%d napak_baze=%d",
+                obdelanih, skupaj, hitrost,
+                oblikuj_cas(pretekli), oblikuj_cas(preostalo),
+                stevci[STATUS_OK], stevci[STATUS_NI_NAJDENO], stevci[STATUS_NAPAKA],
+                stevci["novih"], stevci["nespremenjenih"], stevci["napak_baze"],
+            )
+
+        vrsta_rezultatov.task_done()
+
+    return stevci
+
 
 # Diagnostika
 # pri ukazu dodaj --diagnostika
@@ -490,68 +529,63 @@ async def diagnostika(maticna: str, viden: bool):
 
 
 async def glavna(args):
-    df = preberi_vhodni_csv(args.vhod)
+    url_baze = os.environ.get("SUPABASE_DB_URL")
+    if not url_baze:
+        raise RuntimeError("Manjka okoljska spremenljivka SUPABASE_DB_URL.")
 
-    if "Matična številka" not in df.columns:
-        raise RuntimeError(f"Manjka stolpec 'Matična številka'. Stolpci v CSV: {list(df.columns)}")
+    with psycopg.connect(url_baze, autocommit=True, prepare_threshold=None) as povezava:
+        maticne = pridobi_maticne(povezava, args.limit, args.min_starost_dni)
 
-    obdelane = nalozi_obdelane_maticne(args.izhod)
+        skupaj = len(maticne)
+        dnevnik.info("Za obdelavo: %d | delavcev: %d | min. starost: %d dni",
+                     skupaj, args.delavcev, args.min_starost_dni)
+        if skupaj == 0:
+            dnevnik.info("Ni nič za obdelati.")
+            return
 
-    maticne: List[str] = []
-    videne: Set[str] = set()
-    for vrednost in df["Matična številka"]:
-        m = normaliziraj_maticno(vrednost)
-        if m and m not in obdelane and m not in videne:
-            videne.add(m)
-            maticne.append(m)
+        vrsta_nalog: asyncio.Queue = asyncio.Queue(maxsize=VELIKOST_VRSTE)
+        vrsta_rezultatov: asyncio.Queue = asyncio.Queue(maxsize=VELIKOST_VRSTE)
 
-    if args.limit is not None:
-        maticne = maticne[: args.limit]
+        async with async_playwright() as p:
+            brskalnik = await p.chromium.launch(headless=not args.viden)
+            try:
+                naloga_zapisovalca = asyncio.create_task(
+                    zapisovalec(vrsta_rezultatov, povezava, skupaj)
+                )
+                naloge_delavcev = [
+                    asyncio.create_task(delavec(i + 1, brskalnik, vrsta_nalog, vrsta_rezultatov))
+                    for i in range(args.delavcev)
+                ]
 
-    skupaj = len(maticne)
-    dnevnik.info("Za obdelavo: %d | delavcev: %d", skupaj, args.delavcev)
-    if skupaj == 0:
-        dnevnik.info("Ni nič za obdelati.")
-        return
+                for maticna in maticne:
+                    await vrsta_nalog.put(maticna)
+                for _ in range(args.delavcev):
+                    await vrsta_nalog.put(None)
 
-    vrsta_nalog: asyncio.Queue = asyncio.Queue(maxsize=VELIKOST_VRSTE)
-    vrsta_rezultatov: asyncio.Queue = asyncio.Queue(maxsize=VELIKOST_VRSTE)
+                await asyncio.gather(*naloge_delavcev)
+                await vrsta_rezultatov.put(None)
+                stevci = await naloga_zapisovalca
+            finally:
+                await brskalnik.close()
 
-    async with async_playwright() as p:
-        brskalnik = await p.chromium.launch(headless=not args.viden)
-        try:
-            naloga_zapisovalca = asyncio.create_task(
-                zapisovalec(vrsta_rezultatov, args.izhod, skupaj)
-            )
-            naloge_delavcev = [
-                asyncio.create_task(delavec(i + 1, brskalnik, vrsta_nalog, vrsta_rezultatov))
-                for i in range(args.delavcev)
-            ]
+    dnevnik.info("KONČANO. %s", stevci)
 
-            for maticna in maticne:
-                await vrsta_nalog.put(maticna)
-            for _ in range(args.delavcev):
-                await vrsta_nalog.put(None)
-
-            await asyncio.gather(*naloge_delavcev)
-            await vrsta_rezultatov.put(None)
-            await naloga_zapisovalca
-        finally:
-            await brskalnik.close()
-
-    dnevnik.info("KONČANO. Izhod: %s", Path(args.izhod).resolve())
+    slabih = stevci[STATUS_NAPAKA] + stevci["napak_baze"]
+    if slabih > skupaj / 2:
+        dnevnik.error("Več kot polovica zapisov je spodletela (%d od %d).", slabih, skupaj)
+        raise SystemExit(1)
 
 
 def preberi_argumente():
-    parser = argparse.ArgumentParser(description="Zajem podatkov z AJPES po matični številki")
-    parser.add_argument("--vhod", default=VHODNA_DATOTEKA, help="vhodni CSV")
-    parser.add_argument("--izhod", default=IZHODNA_DATOTEKA, help="izhodni CSV")
+    parser = argparse.ArgumentParser(description="Zajem podatkov z AJPES po matični številki v bronze sloj")
     parser.add_argument("--delavcev", type=int, default=ST_DELAVCEV, help="število sočasnih delavcev")
-    parser.add_argument("--limit", type=int, default=None, help="obdelaj samo prvih N številk")
+    parser.add_argument("--limit", type=int, default=None, help="obdelaj največ N podjetij (najstarejša najprej)")
+    parser.add_argument("--min-starost-dni", type=int, default=PRIVZETA_MIN_STAROST_DNI,
+                        help="ponovno zajemi podjetja, preverjena pred več kot toliko dnevi")
     parser.add_argument("--viden", action="store_true", help="prikaži okno brskalnika (za testiranje)")
     parser.add_argument("--podrobno", action="store_true", help="podrobnejši izpis (debug)")
     parser.add_argument("--diagnostika", metavar="MATICNA",
-                        help="shrani HTML in prebrane pare za eno matično številko")
+                        help="shrani HTML in prebrane pare za eno matično številko (brez zapisa v bazo)")
     return parser.parse_args()
 
 

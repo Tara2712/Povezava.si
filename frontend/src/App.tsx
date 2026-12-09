@@ -10,6 +10,7 @@ import Domov from "./strani/Domov";
 import Prijava from "./strani/Prijava";
 import Registracija from "./strani/Registracija";
 import Aplikacija from "./strani/Aplikacija";
+import Omrezje from "./strani/Omrezje";
 import ZascitenaPot from "./komponente/avtentikacija/ZascitenaPot";
 
 function App() {
@@ -23,6 +24,14 @@ function App() {
         element={
           <ZascitenaPot>
             <Aplikacija />
+          </ZascitenaPot>
+        }
+      />
+      <Route
+        path="/omrezje"
+        element={
+          <ZascitenaPot>
+            <Omrezje />
           </ZascitenaPot>
         }
       />
