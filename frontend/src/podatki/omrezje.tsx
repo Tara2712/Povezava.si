@@ -59,3 +59,19 @@ export interface NovaOseba {
   opis: string;
   virUrl: string;
 }
+
+export interface NovoPodjetje {
+  naziv: string;
+  maticnaStevilka: string;
+  davcnaStevilka: string;
+  dejavnost: string;
+  naslov: string;
+  posta: string;
+  kraj: string;
+  drzava: string;
+  spletnaStran: string;
+  email: string;
+  telefon: string;
+  opis: string;
+  virUrl: string;
+}
