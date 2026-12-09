@@ -25,4 +25,13 @@ export interface OpombaOmrezja {
   y: number;
 }
 
+export interface PodatkiOmrezja {
+  naslov: string;
+  javno: boolean;
+  zapiski: string;
+  vozlisca: Vozlisce[];
+  povezave: PovezavaOmrezja[];
+  opombe: OpombaOmrezja[];
+}
+
 export const PRIVZETI_NASLOV_OMREZJA = "Novo omrežje";

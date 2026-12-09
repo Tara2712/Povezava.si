@@ -12,6 +12,10 @@ interface PlatnoOmrezjaProps {
   vozlisca: Vozlisce[];
   povezave: PovezavaOmrezja[];
   opombe: OpombaOmrezja[];
+  jeJavno: boolean;
+  priPreklopuJavno: () => void;
+  zapiski: string;
+  priSpremembiZapiskov: (besedilo: string) => void;
   pripenjanje: boolean;
   priPripetjuOpombe: (vozlisceId: string) => string | null;
   priPreklicuPripenjanja: () => void;
@@ -61,6 +65,10 @@ function PlatnoOmrezja({
   vozlisca,
   povezave,
   opombe,
+  jeJavno,
+  priPreklopuJavno,
+  zapiski,
+  priSpremembiZapiskov,
   pripenjanje,
   priPripetjuOpombe,
   priPreklicuPripenjanja,
@@ -71,7 +79,6 @@ function PlatnoOmrezja({
   priOznaki,
   priBrisanjuPovezave,
 }: PlatnoOmrezjaProps) {
-  const [jeJavno, setJeJavno] = useState(false);
   const [mere, setMere] = useState<Mere>(PRAZNE_MERE);
   const [povlek, setPovlek] = useState<Povlek | null>(null);
   const [urejanjeId, setUrejanjeId] = useState<string | null>(null);
@@ -228,7 +235,7 @@ function PlatnoOmrezja({
           role="switch"
           aria-checked={jeJavno}
           aria-label="Omrežje je javno"
-          onClick={() => setJeJavno((prejsnje) => !prejsnje)}
+          onClick={priPreklopuJavno}
         >
           <span />
         </button>
@@ -386,7 +393,7 @@ function PlatnoOmrezja({
 
       <div className="omrezje-spodaj">
         <Legenda />
-        <ZapiskiOmrezja />
+        <ZapiskiOmrezja vrednost={zapiski} priSpremembi={priSpremembiZapiskov} />
       </div>
     </section>
   );

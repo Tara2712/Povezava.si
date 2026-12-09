@@ -1,5 +1,5 @@
-import { pridobiSupabase } from "../supabase";
-import type { VrstaVozlisca } from "../podatki/omrezje";
+import { pridobiSupabase, pridobiSupabaseUporabnika } from "../supabase";
+import type { PodatkiOmrezja, VrstaVozlisca } from "../podatki/omrezje";
 
 export interface RezultatIskanja {
   id: string;
@@ -142,4 +142,19 @@ export async function isciOsebe(niz: string): Promise<RezultatIskanja[]> {
   ]);
 
   return [...politiki, ...podjetniki];
+}
+
+export async function shraniOmrezje(
+  podatki: PodatkiOmrezja,
+  id: string | null,
+): Promise<string> {
+  const tabela = pridobiSupabaseUporabnika().schema("gold").from("omrezja");
+
+  const { data, error } = id
+    ? await tabela.update(podatki).eq("id", id).select("id").single()
+    : await tabela.insert(podatki).select("id").single();
+
+  if (error) throw error;
+
+  return data.id as string;
 }

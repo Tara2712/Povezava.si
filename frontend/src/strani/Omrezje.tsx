@@ -1,10 +1,12 @@
 import { useCallback, useState } from "react";
 import StranskaVrstica from "../komponente/omrezje/StranskaVrstica";
 import GlavaOmrezja from "../komponente/omrezje/GlavaOmrezja";
+import type { StanjeShranjevanja } from "../komponente/omrezje/GlavaOmrezja";
 import OrodnaVrstica from "../komponente/omrezje/OrodnaVrstica";
 import PlatnoOmrezja from "../komponente/omrezje/PlatnoOmrezja";
 import { PRIVZETI_NASLOV_OMREZJA } from "../podatki/omrezje";
 import type { OpombaOmrezja, PovezavaOmrezja, Vozlisce } from "../podatki/omrezje";
+import { shraniOmrezje } from "../storitve/omrezje";
 import type { RezultatIskanja } from "../storitve/omrezje";
 import "../style/Omrezje.css";
 
@@ -26,11 +28,60 @@ function izracunajPolozaj(indeks: number) {
   };
 }
 
+function besediloNapakeShranjevanja(napaka: unknown): string {
+  const koda =
+    typeof napaka === "object" && napaka !== null && "code" in napaka
+      ? String((napaka as { code: unknown }).code)
+      : "";
+
+  if (["PGRST301", "PGRST303", "42501"].includes(koda)) {
+    return "Shranjevanje ni uspelo: strežnik ne prepozna prijave.";
+  }
+  if (koda === "PGRST116") {
+    return "Shranjevanje ni uspelo: omrežja ni mogoče posodobiti.";
+  }
+
+  return "Shranjevanje ni uspelo. Poskusite znova.";
+}
+
 function Omrezje() {
   const [vozlisca, setVozlisca] = useState<Vozlisce[]>([]);
   const [povezave, setPovezave] = useState<PovezavaOmrezja[]>([]);
   const [opombe, setOpombe] = useState<OpombaOmrezja[]>([]);
   const [pripenjanje, setPripenjanje] = useState(false);
+  const [naslov, setNaslov] = useState(PRIVZETI_NASLOV_OMREZJA);
+  const [jeJavno, setJeJavno] = useState(false);
+  const [zapiski, setZapiski] = useState("");
+  const [omrezjeId, setOmrezjeId] = useState<string | null>(null);
+  const [stanje, setStanje] = useState<StanjeShranjevanja>("mirovanje");
+  const [sporocilo, setSporocilo] = useState("");
+
+  async function shrani() {
+    setStanje("shranjujem");
+    setSporocilo("");
+
+    try {
+      const id = await shraniOmrezje(
+        {
+          naslov: naslov.trim() || PRIVZETI_NASLOV_OMREZJA,
+          javno: jeJavno,
+          zapiski,
+          vozlisca,
+          povezave,
+          opombe,
+        },
+        omrezjeId,
+      );
+
+      setOmrezjeId(id);
+      setStanje("shranjeno");
+      setSporocilo(`Shranjeno ob ${new Date().toLocaleTimeString("sl-SI")}`);
+    } catch (n) {
+      console.error(n);
+      setStanje("napaka");
+      setSporocilo(besediloNapakeShranjevanja(n));
+    }
+  }
 
   const dodajPovezavo = useCallback(
     (izId: string, vId: string): string | null => {
@@ -123,7 +174,13 @@ function Omrezje() {
       <StranskaVrstica />
 
       <div className="omrezje-vsebina">
-        <GlavaOmrezja naslov={PRIVZETI_NASLOV_OMREZJA} />
+        <GlavaOmrezja
+          naslov={naslov}
+          priSpremembiNaslova={setNaslov}
+          priShranjevanju={shrani}
+          stanje={stanje}
+          sporocilo={sporocilo}
+        />
         <OrodnaVrstica
           dodaniId={vozlisca.map((vozlisce) => vozlisce.id)}
           priIzbiri={dodajVozlisce}
@@ -134,6 +191,10 @@ function Omrezje() {
           vozlisca={vozlisca}
           povezave={povezave}
           opombe={opombe}
+          jeJavno={jeJavno}
+          priPreklopuJavno={() => setJeJavno((vklopljeno) => !vklopljeno)}
+          zapiski={zapiski}
+          priSpremembiZapiskov={setZapiski}
           pripenjanje={pripenjanje}
           priPripetjuOpombe={pripniOpombo}
           priPreklicuPripenjanja={preklicPripenjanja}
