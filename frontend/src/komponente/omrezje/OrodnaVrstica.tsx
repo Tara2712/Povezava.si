@@ -1,4 +1,6 @@
+import { useState } from "react";
 import IskalnikSubjektov from "./IskalnikSubjektov";
+import DodajOsebo from "./DodajOsebo";
 import { isciPodjetja, isciOsebe } from "../../storitve/omrezje";
 import type { RezultatIskanja } from "../../storitve/omrezje";
 import "./OrodnaVrstica.css";
@@ -16,6 +18,8 @@ function OrodnaVrstica({
   pripenjanje,
   priPreklopuPripenjanja,
 }: OrodnaVrsticaProps) {
+  const [dodajanjeOsebe, setDodajanjeOsebe] = useState<string | null>(null);
+
   return (
     <div className="omrezje-orodja">
       <IskalnikSubjektov
@@ -32,6 +36,11 @@ function OrodnaVrstica({
         iskanje={isciOsebe}
         dodaniId={dodaniId}
         priIzbiri={priIzbiri}
+        dodajanje={{
+          naslov: "Ni zadetkov? Dodaj novo osebo",
+          podnaslov: "Vnesite osebo, ki je še ni v bazi",
+          priKliku: setDodajanjeOsebe,
+        }}
       />
 
       <button
@@ -42,6 +51,17 @@ function OrodnaVrstica({
       >
         {pripenjanje ? "Prekliči" : "+ Opomba"}
       </button>
+
+      {dodajanjeOsebe !== null && (
+        <DodajOsebo
+          zacetniNiz={dodajanjeOsebe}
+          priZapiranju={() => setDodajanjeOsebe(null)}
+          priDodani={(oseba) => {
+            priIzbiri(oseba);
+            setDodajanjeOsebe(null);
+          }}
+        />
+      )}
     </div>
   );
 }
