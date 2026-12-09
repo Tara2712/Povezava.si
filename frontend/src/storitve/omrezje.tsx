@@ -1,11 +1,13 @@
 import { pridobiSupabase, pridobiSupabaseUporabnika } from "../supabase";
-import type { PodatkiOmrezja, VrstaVozlisca } from "../podatki/omrezje";
+import { TIPI_OSEB } from "../podatki/omrezje";
+import type { IzvorVozlisca, NovaOseba, PodatkiOmrezja, VrstaVozlisca } from "../podatki/omrezje";
 
 export interface RezultatIskanja {
   id: string;
   ime: string;
   vrsta: VrstaVozlisca;
   podrobnost: string;
+  izvor?: IzvorVozlisca;
 }
 
 interface PodjetjeVrstica {
@@ -20,6 +22,15 @@ interface PolitikVrstica {
   priimek: string | null;
   polno_ime: string | null;
   poslanska_skupina: string | null;
+}
+
+interface UporabniskaOsebaVrstica {
+  id: number;
+  ime: string;
+  priimek: string;
+  tip: string;
+  poklic: string | null;
+  organizacija: string | null;
 }
 
 interface PridruzenoPodjetje {
@@ -135,13 +146,96 @@ export async function isciPodjetnike(niz: string): Promise<RezultatIskanja[]> {
   }));
 }
 
+function oznakaTipaOsebe(tip: string): string {
+  return TIPI_OSEB.find((t) => t.vrednost === tip)?.oznaka ?? prvaVelika(tip);
+}
+
+function izUporabniskeOsebe(oseba: UporabniskaOsebaVrstica): RezultatIskanja {
+  const podrobnost = [oznakaTipaOsebe(oseba.tip), oseba.poklic, oseba.organizacija]
+    .filter(Boolean)
+    .join(" · ");
+
+  return {
+    id: `uporabnik-${oseba.id}`,
+    ime: `${oseba.ime} ${oseba.priimek}`.trim(),
+    vrsta: "oseba",
+    podrobnost,
+    izvor: "uporabnik",
+  };
+}
+
+const STOLPCI_UPORABNISKE_OSEBE = "id, ime, priimek, tip, poklic, organizacija";
+
+export async function isciUporabniskeOsebe(niz: string): Promise<RezultatIskanja[]> {
+  const besede = pocistiNiz(niz).split(/\s+/).filter(Boolean);
+  if (besede.length === 0) return [];
+
+  let poizvedba = pridobiSupabaseUporabnika()
+    .schema("gold")
+    .from("uporabniske_osebe")
+    .select(STOLPCI_UPORABNISKE_OSEBE);
+
+  for (const beseda of besede) {
+    poizvedba = poizvedba.or(`ime.ilike.%${beseda}%,priimek.ilike.%${beseda}%`);
+  }
+
+  const { data, error } = await poizvedba.order("priimek").limit(NAJVEC_REZULTATOV);
+
+  if (error) throw error;
+
+  return (data ?? []).map((oseba: UporabniskaOsebaVrstica) => izUporabniskeOsebe(oseba));
+}
+
 export async function isciOsebe(niz: string): Promise<RezultatIskanja[]> {
-  const [politiki, podjetniki] = await Promise.all([
+  const [politiki, podjetniki, uporabniske] = await Promise.allSettled([
     isciPolitike(niz),
     isciPodjetnike(niz),
+    isciUporabniskeOsebe(niz),
   ]);
 
-  return [...politiki, ...podjetniki];
+  if (
+    politiki.status === "rejected" &&
+    podjetniki.status === "rejected" &&
+    uporabniske.status === "rejected"
+  ) {
+    throw politiki.reason;
+  }
+
+  const rezultati: RezultatIskanja[] = [];
+  for (const iskanje of [uporabniske, politiki, podjetniki]) {
+    if (iskanje.status === "fulfilled") rezultati.push(...iskanje.value);
+    else console.error(iskanje.reason);
+  }
+
+  return rezultati;
+}
+
+function neprazno(vrednost: string): string | null {
+  const ociscena = vrednost.trim();
+  return ociscena === "" ? null : ociscena;
+}
+
+export async function dodajOsebo(oseba: NovaOseba): Promise<RezultatIskanja> {
+  const { data, error } = await pridobiSupabaseUporabnika()
+    .schema("gold")
+    .from("uporabniske_osebe")
+    .insert({
+      ime: oseba.ime.trim(),
+      priimek: oseba.priimek.trim(),
+      tip: oseba.tip,
+      poklic: neprazno(oseba.poklic),
+      organizacija: neprazno(oseba.organizacija),
+      kraj: neprazno(oseba.kraj),
+      drzava: neprazno(oseba.drzava),
+      opis: neprazno(oseba.opis),
+      vir_url: neprazno(oseba.virUrl),
+    })
+    .select(STOLPCI_UPORABNISKE_OSEBE)
+    .single();
+
+  if (error) throw error;
+
+  return izUporabniskeOsebe(data as UporabniskaOsebaVrstica);
 }
 
 export async function shraniOmrezje(
