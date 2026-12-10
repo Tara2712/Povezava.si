@@ -12,6 +12,7 @@ import Registracija from "./strani/Registracija";
 import Profil from "./strani/Profil";
 import NastavitveProfila from "./strani/NastavitveProfila";
 import Omrezje from "./strani/Omrezje";
+import JavnaOmrezja from "./strani/JavnaOmrezja";
 import ZascitenaPot from "./komponente/avtentikacija/ZascitenaPot";
 
 function App() {
@@ -42,6 +43,14 @@ function App() {
         element={
           <ZascitenaPot>
             <Omrezje />
+          </ZascitenaPot>
+        }
+      />
+      <Route
+        path="/javna-omrezja"
+        element={
+          <ZascitenaPot>
+            <JavnaOmrezja />
           </ZascitenaPot>
         }
       />
