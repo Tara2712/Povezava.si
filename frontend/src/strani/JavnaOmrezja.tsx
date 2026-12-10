@@ -177,7 +177,11 @@ function JavnaOmrezja() {
             {prikazana.map((omrezje) => (
               <li key={omrezje.id}>
                 <div className="javna-omrezje-opis">
-                  <strong>{omrezje.naslov}</strong>
+                  <strong>
+                    <Link className="javna-omrezje-povezava" to={`/omrezje/${omrezje.id}`}>
+                      {omrezje.naslov}
+                    </Link>
+                  </strong>
                   <small>
                     {omrezje.avtorIme} · {omrezje.steviloVozlisc}{" "}
                     {besedaVozlisce(omrezje.steviloVozlisc)} · {omrezje.steviloPovezav}{" "}
@@ -194,6 +198,16 @@ function JavnaOmrezja() {
                   {omrezje.avtorId === uporabnik?.uid && (
                     <span className="profil-oznaka javno">Vaše omrežje</span>
                   )}
+                  <Link
+                    className="javna-omrezje-odpri"
+                    to={`/omrezje/${omrezje.id}`}
+                    aria-label={`${omrezje.avtorId === uporabnik?.uid ? "Uredi" : "Odpri"} omrežje ${omrezje.naslov}`}
+                  >
+                    {omrezje.avtorId === uporabnik?.uid ? "Uredi" : "Odpri"}
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </Link>
                   <button
                     className="profil-izvoz"
                     type="button"
