@@ -8,6 +8,7 @@ interface VozlisceOmrezjaProps {
   jeCilj: boolean;
   priZacetkuPovezave: (dogodek: PointerEvent<HTMLButtonElement>, id: string) => void;
   priKliku?: () => void;
+  priOdstranitvi: (id: string) => void;
 }
 
 function VozlisceOmrezja({
@@ -15,6 +16,7 @@ function VozlisceOmrezja({
   jeCilj,
   priZacetkuPovezave,
   priKliku,
+  priOdstranitvi,
 }: VozlisceOmrezjaProps) {
   const jeOseba = vozlisce.vrsta === "oseba";
   let razred = "omrezje-vozlisce";
@@ -35,6 +37,20 @@ function VozlisceOmrezja({
         <strong title={vozlisce.ime}>{vozlisce.ime}</strong>
         <small>{jeOseba ? "Oseba" : "Podjetje"}</small>
       </div>
+
+      <button
+        className="omrezje-vozlisce-odstrani"
+        type="button"
+        aria-label={`Odstrani iz grafa: ${vozlisce.ime}`}
+        title="Odstrani iz grafa"
+        onPointerDown={(dogodek) => dogodek.stopPropagation()}
+        onClick={(dogodek) => {
+          dogodek.stopPropagation();
+          priOdstranitvi(vozlisce.id);
+        }}
+      >
+        ×
+      </button>
 
       <button
         className="omrezje-vozlisce-puscica"

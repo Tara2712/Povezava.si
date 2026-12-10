@@ -25,6 +25,7 @@ interface PlatnoOmrezjaProps {
   priPovezavi: (izId: string, vId: string) => string | null;
   priOznaki: (povezavaId: string, oznaka: string) => void;
   priBrisanjuPovezave: (povezavaId: string) => void;
+  priOdstranitviVozlisca: (vozlisceId: string) => void;
 }
 
 interface Mere {
@@ -78,6 +79,7 @@ function PlatnoOmrezja({
   priPovezavi,
   priOznaki,
   priBrisanjuPovezave,
+  priOdstranitviVozlisca,
 }: PlatnoOmrezjaProps) {
   const [mere, setMere] = useState<Mere>(PRAZNE_MERE);
   const [povlek, setPovlek] = useState<Povlek | null>(null);
@@ -387,6 +389,7 @@ function PlatnoOmrezja({
             jeCilj={povlek?.ciljId === vozlisce.id}
             priZacetkuPovezave={zacniPovezavo}
             priKliku={pripenjanje ? () => pripniOpombo(vozlisce.id) : undefined}
+            priOdstranitvi={priOdstranitviVozlisca}
           />
         ))}
       </div>

@@ -170,6 +170,49 @@
   }
 }
 
+.omrezje-vozlisce-odstrani {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--muted);
+  background: var(--white);
+  box-shadow: 0 2px 8px rgba(35, 71, 53, 0.12);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.2s, border-color 0.2s;
+}
+
+.omrezje-vozlisce:hover .omrezje-vozlisce-odstrani,
+.omrezje-vozlisce-odstrani:focus-visible {
+  opacity: 1;
+}
+
+.omrezje-vozlisce-odstrani:hover {
+  color: #b3261e;
+  border-color: #b3261e;
+}
+
+@media (hover: none) {
+  .omrezje-vozlisce-odstrani {
+    opacity: 0.85;
+  }
+}
+
+.omrezje-graf.povlecenje .omrezje-vozlisce-odstrani,
+.omrezje-graf.pripenjanje .omrezje-vozlisce-odstrani {
+  display: none;
+}
+
 .omrezje-vozlisce-dodano {
   border-style: dashed;
   border-color: var(--green);
