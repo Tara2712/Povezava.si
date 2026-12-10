@@ -597,3 +597,18 @@
   font-size: 12px;
   font-weight: 650;
 }
+
+.profil-omrezje-povezava {
+  color: inherit;
+  text-decoration: none;
+}
+
+.profil-omrezje-povezava:hover {
+  color: var(--green);
+  text-decoration: underline;
+}
+
+.profil-omrezje-povezava:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
