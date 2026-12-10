@@ -1,7 +1,6 @@
 import Logotip from "./Logotip";
 import { Link } from "react-router-dom";
 import NavigacijskaPovezava from "./NavigacijskaPovezava";
-import PovezavaVAplikacijo from "../avtentikacija/PovezavaVAplikacijo";
 import { NAVIGACIJSKE_POVEZAVE } from "../../podatki/navigacija";
 import "./Noga.css";
 
