@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import type { User } from "firebase/auth";
@@ -12,9 +12,9 @@ interface AvtentikacijaPonudnikProps {
 function AvtentikacijaPonudnik({ children }: AvtentikacijaPonudnikProps) {
   const [uporabnik, setUporabnik] = useState<User | null>(null);
   const [nalaganje, setNalaganje] = useState(true);
+  const [, setRazlicica] = useState(0);
 
   useEffect(() => {
-    // Firebase javi, ko se uporabnik prijavi, odjavi ali ko se stran naloži
     const odjaviSe = onAuthStateChanged(avtentikacija, (trenutni) => {
       setUporabnik(trenutni);
       setNalaganje(false);
@@ -22,8 +22,14 @@ function AvtentikacijaPonudnik({ children }: AvtentikacijaPonudnikProps) {
     return odjaviSe;
   }, []);
 
+  const osveziUporabnika = useCallback(async () => {
+    await avtentikacija.currentUser?.reload();
+    setUporabnik(avtentikacija.currentUser);
+    setRazlicica((v) => v + 1);
+  }, []);
+
   return (
-    <AvtentikacijaKontekst.Provider value={{ uporabnik, nalaganje }}>
+    <AvtentikacijaKontekst.Provider value={{ uporabnik, nalaganje, osveziUporabnika }}>
       {children}
     </AvtentikacijaKontekst.Provider>
   );

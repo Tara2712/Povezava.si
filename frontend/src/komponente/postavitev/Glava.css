@@ -71,30 +71,6 @@
   transform: rotate(45deg);
 }
 
-.nav-uporabnik {
-  width: 42px;
-  height: 42px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 50%;
-  color: var(--on-dark);
-  transition:
-    color 0.2s,
-    border-color 0.2s;
-}
-
-.nav-uporabnik svg {
-  width: 20px;
-  height: 20px;
-}
-
-.nav-uporabnik:hover {
-  color: var(--lime);
-  border-color: var(--lime);
-}
-
 @media (max-width: 950px) {
   .main-nav {
     gap: 20px;

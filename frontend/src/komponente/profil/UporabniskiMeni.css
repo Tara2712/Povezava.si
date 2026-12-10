@@ -1,0 +1,144 @@
+.uporabniski-meni {
+  position: relative;
+}
+
+.uporabniski-meni-gumb {
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+}
+
+.uporabniski-meni-gumb:hover,
+.uporabniski-meni-gumb[aria-expanded="true"] {
+  border-color: var(--green);
+}
+
+.temno .uporabniski-meni-gumb:hover,
+.temno .uporabniski-meni-gumb[aria-expanded="true"] {
+  border-color: var(--lime);
+}
+
+.uporabniski-meni-gumb:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+
+.uporabniski-meni-seznam {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  width: 270px;
+  display: grid;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  background: var(--white);
+  box-shadow: 0 24px 60px rgba(20, 26, 22, 0.18);
+  transform-origin: top right;
+  animation: meni-odpri 0.18s var(--ease);
+}
+
+.uporabniski-meni-glava {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+  padding: 10px 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.uporabniski-meni-glava div {
+  min-width: 0;
+}
+
+.uporabniski-meni-glava strong,
+.uporabniski-meni-glava small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uporabniski-meni-glava strong {
+  font-size: 15px;
+}
+
+.uporabniski-meni-glava small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.uporabniski-meni-seznam a,
+.uporabniski-meni-seznam button[role="menuitem"] {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: transparent;
+  font-size: 15px;
+  font-weight: 550;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.uporabniski-meni-seznam a:hover,
+.uporabniski-meni-seznam a:focus-visible,
+.uporabniski-meni-seznam button[role="menuitem"]:hover,
+.uporabniski-meni-seznam button[role="menuitem"]:focus-visible {
+  outline: none;
+  background: var(--cream);
+}
+
+.uporabniski-meni-seznam svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.uporabniski-meni-crta {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--line);
+}
+
+.uporabniski-meni-seznam .uporabniski-meni-odjava {
+  color: #b3261e;
+}
+
+.uporabniski-meni-seznam .uporabniski-meni-odjava:hover {
+  background: #fbe9e7;
+}
+
+@keyframes meni-odpri {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uporabniski-meni-seznam {
+    animation: none;
+  }
+}
