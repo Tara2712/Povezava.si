@@ -1,12 +1,12 @@
 export interface NavigacijskaPovezava {
-  href: string;
   oznaka: string;
+  href?: string;
+  vAplikacijo?: boolean;
 }
 
 export const NAVIGACIJSKE_POVEZAVE: NavigacijskaPovezava[] = [
   { href: "#prednosti", oznaka: "Prednosti" },
   { href: "#platforma", oznaka: "Platforma" },
-  { href: "/prijava", oznaka: "Ustvari povezavo" },
-  { href: "/prijava", oznaka: "Poišči povezavo" },
-  
+  { vAplikacijo: true, oznaka: "Ustvari povezavo" },
+  { vAplikacijo: true, oznaka: "Poišči povezavo" },
 ];

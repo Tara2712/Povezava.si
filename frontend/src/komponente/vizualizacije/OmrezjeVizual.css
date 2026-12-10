@@ -1,25 +1,70 @@
+/* Svetla različica je privzeta, v temnih razdelkih (.temno) se zamenjajo spremenljivke. */
 .network-visual {
-  height: 440px;
+  --nv-ozadje: linear-gradient(150deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.35));
+  --nv-sij: rgba(200, 240, 143, 0.45);
+  --nv-rob: var(--line);
+  --nv-kartica: rgba(255, 255, 255, 0.92);
+  --nv-kartica-rob: rgba(20, 26, 22, 0.08);
+  --nv-senca: 0 16px 40px rgba(31, 58, 46, 0.1);
+  --nv-besedilo: var(--ink);
+  --nv-sivo: var(--muted);
+  --nv-crta: rgba(44, 90, 66, 0.45);
+  --nv-krog: rgba(44, 90, 66, 0.15);
+  --nv-poudarek: var(--green);
+  --nv-ikona: var(--lime);
+  --nv-ikona-besedilo: var(--dark);
+  --nv-sredina: var(--white);
+  --nv-sredina-besedilo: var(--green);
+  --nv-kartica-besedilo: var(--ink);
+  --nv-kartica-sivo: var(--muted);
+  --nv-debelina-crte: 1.3;
+
+  height: 480px;
   position: relative;
   overflow: hidden;
-  border-radius: 5px;
+  border: 1px solid var(--nv-rob);
+  border-radius: var(--radius-lg);
   background:
-    radial-gradient(ellipse at 50% 48%, rgba(143, 179, 147, 0.2), transparent 53%),
-    linear-gradient(145deg, #f2f5ee, #e7eee5);
+    radial-gradient(ellipse at 50% 48%, var(--nv-sij), transparent 55%),
+    var(--nv-ozadje);
+}
+
+.temno .network-visual {
+  --nv-ozadje: linear-gradient(150deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03));
+  --nv-sij: rgba(200, 240, 143, 0.26);
+  --nv-rob: rgba(200, 240, 143, 0.3);
+  --nv-kartica: linear-gradient(140deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.07));
+  --nv-kartica-rob: rgba(255, 255, 255, 0.28);
+  --nv-senca: 0 18px 44px rgba(10, 25, 18, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --nv-besedilo: var(--on-dark);
+  --nv-sivo: var(--on-dark-muted);
+  --nv-kartica-besedilo: var(--on-dark);
+  --nv-kartica-sivo: var(--on-dark-muted);
+  --nv-crta: rgba(200, 240, 143, 0.7);
+  --nv-debelina-crte: 1.7;
+  --nv-krog: rgba(200, 240, 143, 0.25);
+  --nv-poudarek: var(--lime);
+  --nv-sredina: var(--lime);
+  --nv-sredina-besedilo: var(--dark);
+
+  box-shadow:
+    0 30px 80px rgba(10, 25, 18, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .network-glow {
   position: absolute;
   width: 330px;
   height: 330px;
-  top: 55px;
+  top: 50%;
   left: 50%;
-  transform: translateX(-50%);
-  border: 1px solid rgba(49, 95, 75, 0.09);
+  translate: -50% -50%;
+  border: 1px solid var(--nv-krog);
   border-radius: 50%;
   box-shadow:
-    0 0 0 35px rgba(49, 95, 75, 0.025),
-    0 0 0 75px rgba(49, 95, 75, 0.02);
+    0 0 0 40px rgba(200, 240, 143, 0.025),
+    0 0 0 85px rgba(200, 240, 143, 0.015);
+  animation: omrezje-utrip 6s ease-in-out infinite;
 }
 
 .network-lines {
@@ -30,10 +75,10 @@
 }
 
 .network-lines path {
-  stroke: #91ad98;
-  stroke-width: 1.5;
-  stroke-dasharray: 5 5;
-  opacity: 0.85;
+  stroke: var(--nv-crta);
+  stroke-width: var(--nv-debelina-crte);
+  stroke-dasharray: 5 6;
+  animation: omrezje-crte 18s linear infinite;
 }
 
 .network-node {
@@ -41,12 +86,27 @@
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 10px 12px;
-  border: 1px solid rgba(49, 95, 75, 0.12);
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 8px 25px rgba(35, 71, 53, 0.07);
+  gap: 10px;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid var(--nv-kartica-rob);
+  border-radius: 12px;
+  background: var(--nv-kartica);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--nv-senca);
+  animation: omrezje-lebdenje 7s ease-in-out infinite;
+}
+
+.node-person {
+  animation-delay: -1.5s;
+}
+
+.node-person-two {
+  animation-delay: -3s;
+}
+
+.node-company-two {
+  animation-delay: -4.5s;
 }
 
 .network-node strong,
@@ -55,24 +115,24 @@
 }
 
 .network-node strong {
-  color: var(--ink);
-  font-size: 10px;
+  color: var(--nv-kartica-besedilo);
+  font-size: 12px;
 }
 
 .network-node small {
   margin-top: 3px;
-  color: #879189;
-  font-size: 9px;
+  color: var(--nv-kartica-sivo);
+  font-size: 10px;
 }
 
 .node-icon {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   display: grid;
   place-items: center;
-  border-radius: 4px;
-  color: var(--green);
-  background: var(--green-light);
+  border-radius: 8px;
+  color: var(--nv-ikona-besedilo);
+  background: var(--nv-ikona);
   font-size: 12px;
   font-weight: 750;
 }
@@ -88,13 +148,13 @@
 }
 
 .node-person-two {
-  bottom: 75px;
+  bottom: 88px;
   left: 4%;
 }
 
 .node-company-two {
   right: 4%;
-  bottom: 100px;
+  bottom: 62px;
 }
 
 .network-center {
@@ -109,33 +169,36 @@
 }
 
 .center-ring {
-  width: 80px;
-  height: 80px;
+  width: 84px;
+  height: 84px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(49, 95, 75, 0.25);
+  border: 1px solid var(--nv-crta);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.7);
-  box-shadow: 0 0 0 10px rgba(49, 95, 75, 0.05);
+  background: var(--nv-sredina);
+  box-shadow:
+    0 0 0 10px rgba(200, 240, 143, 0.12),
+    0 0 0 22px rgba(200, 240, 143, 0.05),
+    0 0 70px rgba(200, 240, 143, 0.45);
 }
 
 .center-ring span {
-  color: var(--green);
+  color: var(--nv-sredina-besedilo);
   font-size: 24px;
   font-weight: 800;
   letter-spacing: -2px;
 }
 
 .network-center strong {
-  margin-top: 17px;
-  color: var(--ink);
-  font-size: 13px;
+  margin-top: 16px;
+  color: var(--nv-besedilo);
+  font-size: 14px;
 }
 
 .network-center small {
   margin-top: 5px;
-  color: #879189;
-  font-size: 9px;
+  color: var(--nv-sivo);
+  font-size: 10px;
 }
 
 .network-label {
@@ -146,9 +209,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #67766a;
-  font-size: 10px;
+  color: var(--nv-sivo);
+  font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.5px;
 }
 
 .status-dot,
@@ -156,20 +220,24 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #70a77c;
+  background: var(--nv-poudarek);
+  box-shadow: 0 0 10px var(--lime);
 }
 
 .network-stat {
   position: absolute;
-  right: 18px;
+  left: 18px;
   bottom: 17px;
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 10px 13px;
-  border-radius: 4px;
-  background: white;
-  box-shadow: 0 5px 20px rgba(35, 71, 53, 0.06);
+  padding: 10px 14px;
+  border: 1px solid var(--nv-kartica-rob);
+  border-radius: 10px;
+  background: var(--nv-kartica);
+  box-shadow: var(--nv-senca);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .network-stat strong,
@@ -178,22 +246,24 @@
 }
 
 .network-stat strong {
-  color: var(--ink);
-  font-size: 9px;
+  color: var(--nv-kartica-besedilo);
+  font-size: 10px;
 }
 
 .network-stat small {
   margin-top: 3px;
-  color: #89948b;
-  font-size: 8px;
+  color: var(--nv-kartica-sivo);
+  font-size: 9px;
 }
 
 .node-small {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
   padding: 0;
+  border: 0;
   border-radius: 50%;
-  background: #8ba992;
+  background: var(--nv-poudarek);
+  box-shadow: 0 0 14px rgba(200, 240, 143, 0.7);
 }
 
 .node-small-one {
@@ -206,9 +276,37 @@
   right: 8%;
 }
 
+@keyframes omrezje-lebdenje {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes omrezje-crte {
+  to {
+    stroke-dashoffset: -220;
+  }
+}
+
+@keyframes omrezje-utrip {
+  0%,
+  100% {
+    opacity: 0.6;
+    scale: 1;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.05;
+  }
+}
+
 @media (max-width: 950px) {
   .network-visual {
-    height: 390px;
+    height: 400px;
   }
 }
 
@@ -217,18 +315,12 @@
     height: 360px;
   }
 
-  .node-company {
-    left: 2%;
-  }
-
-  .node-person {
-    right: 2%;
-  }
-
+  .node-company,
   .node-person-two {
     left: 2%;
   }
 
+  .node-person,
   .node-company-two {
     right: 2%;
   }
@@ -241,11 +333,11 @@
   }
 
   .network-node strong {
-    font-size: 8px;
+    font-size: 9px;
   }
 
   .network-node small {
-    font-size: 7px;
+    font-size: 8px;
   }
 
   .node-icon {
@@ -255,5 +347,13 @@
 
   .network-visual {
     height: 320px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .network-glow,
+  .network-lines path,
+  .network-node {
+    animation: none;
   }
 }

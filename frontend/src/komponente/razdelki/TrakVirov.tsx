@@ -3,7 +3,7 @@ import "./TrakVirov.css";
 function TrakVirov() {
   return (
     <section className="trusted-section">
-      <div className="section-container trusted-inner">
+      <div className="section-container trusted-inner pojavi">
         <span className="trusted-label">PODATKI IZ JAVNIH VIROV</span>
         <div className="trusted-logos">
           <span>OPSI</span>

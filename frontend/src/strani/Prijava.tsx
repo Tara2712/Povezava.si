@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { prijava, prijavaZGooglom, besediloNapake } from "../storitve/avtentikacija";
-import "./Avtentikacija.css";
+import AvtentikacijaPostavitev from "../komponente/avtentikacija/AvtentikacijaPostavitev";
 
 function Prijava() {
   const navigiraj = useNavigate();
@@ -41,7 +41,7 @@ function Prijava() {
   }
 
   return (
-    <main className="avtentikacija">
+    <AvtentikacijaPostavitev>
       <div className="avtentikacija-kartica">
         <Link className="avtentikacija-nazaj" to="/">
           ← Nazaj
@@ -97,7 +97,7 @@ function Prijava() {
           Nimate računa? <Link to="/registracija">Registrirajte se</Link>
         </p>
       </div>
-    </main>
+    </AvtentikacijaPostavitev>
   );
 }
 

@@ -17,8 +17,8 @@
 
 .omrezje-stranska-navigacija a {
   padding: 11px 12px;
-  border-radius: 4px;
-  color: #536059;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
@@ -30,8 +30,9 @@
 }
 
 .omrezje-stranska-navigacija a.aktivna {
-  color: var(--green);
+  color: var(--ink);
   background: var(--green-light);
+  box-shadow: inset 3px 0 0 var(--green);
 }
 
 @media (max-width: 700px) {

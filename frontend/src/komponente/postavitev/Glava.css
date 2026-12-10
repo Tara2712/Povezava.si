@@ -1,3 +1,22 @@
+.site-header-ovoj {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--dark);
+  border-bottom: 1px solid transparent;
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    backdrop-filter 0.3s;
+}
+
+.site-header-ovoj.odmaknjena {
+  background: rgba(31, 58, 46, 0.85);
+  border-bottom-color: var(--dark-line);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
 .site-header {
   height: 84px;
   width: min(1280px, calc(100% - 64px));
@@ -17,56 +36,74 @@
 .header-cta {
   display: inline-flex;
   align-items: center;
-  gap: 18px;
-  padding: 13px 19px;
-  color: white;
-  background: var(--green);
-  border-radius: 4px;
-  font-size: 13px;
+  gap: 14px;
+  padding: 11px 14px 11px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--pill);
+  color: var(--on-dark);
+  font-size: 14px;
   font-weight: 650;
   text-decoration: none;
-  transition: background 0.2s, transform 0.2s;
-}
-
-.header-cta:hover {
-  background: var(--green-dark);
-  transform: translateY(-2px);
+  transition:
+    background 0.25s,
+    border-color 0.25s,
+    color 0.25s;
 }
 
 .header-cta span {
-  font-size: 17px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--dark);
+  background: var(--lime);
+  font-size: 13px;
+  transition: transform 0.3s var(--ease);
+}
+
+.header-cta:hover {
+  border-color: var(--lime);
+  background: rgba(200, 240, 143, 0.1);
+}
+
+.header-cta:hover span {
+  transform: rotate(45deg);
 }
 
 .nav-uporabnik {
-  display: inline-flex;
-  align-items: center;
-}
-
-.nav-uporabnik {
+  width: 42px;
+  height: 42px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #536059;
-  transition: color 0.2s, transform 0.2s;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  color: var(--on-dark);
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.nav-uporabnik svg {
+  width: 20px;
+  height: 20px;
 }
 
 .nav-uporabnik:hover {
-  color: var(--green);
-  transform: translateY(-2px);
+  color: var(--lime);
+  border-color: var(--lime);
 }
 
 @media (max-width: 950px) {
   .main-nav {
-    gap: 17px;
+    gap: 20px;
   }
 }
 
 @media (max-width: 700px) {
   .site-header {
     width: min(100% - 36px, 540px);
-  }
-
-  .site-header {
     height: 72px;
   }
 
@@ -75,15 +112,8 @@
   }
 
   .header-cta {
-    padding: 11px 13px;
+    padding: 8px 8px 8px 14px;
     gap: 9px;
-    font-size: 11px;
-  }
-}
-
-
-@media (max-width: 390px) {
-  .header-cta {
-    font-size: 10px;
+    font-size: 12px;
   }
 }

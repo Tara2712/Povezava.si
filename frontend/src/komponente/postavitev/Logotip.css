@@ -1,16 +1,27 @@
 .brand {
+  --brand-text: var(--ink);
+  --brand-accent: var(--green);
+  --brand-fill: var(--cream);
+
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: var(--ink);
+  color: var(--brand-text);
   text-decoration: none;
   font-size: 22px;
   font-weight: 750;
-  letter-spacing: -1px;
+  letter-spacing: -0.04em;
+}
+
+.temno .brand,
+.brand.brand-temen {
+  --brand-text: var(--on-dark);
+  --brand-accent: var(--lime);
+  --brand-fill: var(--dark);
 }
 
 .brand-dot {
-  color: var(--green);
+  color: var(--brand-accent);
 }
 
 .brand-symbol {
@@ -24,9 +35,10 @@
   position: absolute;
   width: 11px;
   height: 11px;
-  border: 2px solid var(--green);
+  border: 2px solid var(--brand-accent);
   border-radius: 50%;
-  background: white;
+  background: var(--brand-fill);
+  transition: transform 0.4s var(--ease);
 }
 
 .brand-symbol span:nth-child(1) {
@@ -42,6 +54,18 @@
 .brand-symbol span:nth-child(3) {
   bottom: 1px;
   right: 1px;
+}
+
+.brand:hover .brand-symbol span:nth-child(1) {
+  transform: translateY(-2px);
+}
+
+.brand:hover .brand-symbol span:nth-child(2) {
+  transform: translate(-2px, 2px);
+}
+
+.brand:hover .brand-symbol span:nth-child(3) {
+  transform: translate(2px, 2px);
 }
 
 .footer-brand {

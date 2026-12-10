@@ -1,10 +1,10 @@
 .trusted-section {
-  border-top: 1px solid var(--line);
+  background: var(--cream);
   border-bottom: 1px solid var(--line);
 }
 
 .trusted-inner {
-  min-height: 105px;
+  min-height: 120px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -12,10 +12,21 @@
 }
 
 .trusted-label {
-  color: #909991;
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 1.6px;
+  letter-spacing: 2px;
+}
+
+.trusted-label::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
 }
 
 .trusted-logos {
@@ -23,31 +34,33 @@
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: clamp(25px, 5vw, 65px);
+  gap: clamp(25px, 5vw, 72px);
 }
 
 .trusted-logos span {
-  color: #7b877e;
-  font-size: 18px;
+  color: var(--ink);
+  font-size: 22px;
   font-weight: 750;
-  letter-spacing: -0.7px;
-  opacity: 0.8;
+  letter-spacing: -0.04em;
+  opacity: 0.45;
+  transition: opacity 0.25s;
+}
+
+.trusted-logos span:hover {
+  opacity: 0.9;
 }
 
 .trusted-logos span:nth-child(2) {
-  font-size: 22px;
-  letter-spacing: -1.5px;
+  font-size: 26px;
 }
-
-
 
 @media (max-width: 700px) {
   .trusted-inner {
     align-items: flex-start;
     flex-direction: column;
     justify-content: center;
-    padding-top: 25px;
-    padding-bottom: 25px;
+    padding-top: 28px;
+    padding-bottom: 28px;
   }
 
   .trusted-logos {
@@ -56,6 +69,6 @@
   }
 
   .trusted-logos span {
-    font-size: 15px;
+    font-size: 17px;
   }
 }

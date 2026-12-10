@@ -3,8 +3,8 @@
 
 :root {
   font-family: "DM Sans", sans-serif;
-  color: #17231f;
-  background: #ffffff;
+  color: var(--ink);
+  background: var(--cream);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -38,5 +38,5 @@ a {
 
 ::selection {
   color: white;
-  background: #315f4b;
+  background: var(--green);
 }
