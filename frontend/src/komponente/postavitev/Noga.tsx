@@ -1,4 +1,5 @@
 import Logotip from "./Logotip";
+import { Link } from "react-router-dom";
 import NavigacijskaPovezava from "./NavigacijskaPovezava";
 import PovezavaVAplikacijo from "../avtentikacija/PovezavaVAplikacijo";
 import { NAVIGACIJSKE_POVEZAVE } from "../../podatki/navigacija";
@@ -22,9 +23,9 @@ function Noga() {
           ))}
         </nav>
 
-        <PovezavaVAplikacijo className="footer-app-link">
+        <Link className="footer-app-link" to="/javna-omrezja">
           Raziščite povezave ↗
-        </PovezavaVAplikacijo>      </div>
+        </Link>      </div>
 
       <div className="section-container footer-velik" aria-hidden="true">
         povezava.si

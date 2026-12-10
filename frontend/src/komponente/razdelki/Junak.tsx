@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import PovezavaVAplikacijo from "../avtentikacija/PovezavaVAplikacijo";
+import { Link } from "react-router-dom";
 import OmrezjeVizual from "../vizualizacije/OmrezjeVizual";
 import "./Junak.css";
 
@@ -68,11 +68,9 @@ function Junak() {
             jih spreminja v pregledno mrežo informacij in povezav.
           </p>
 
-          <div className="hero-actions">
-            <PovezavaVAplikacijo className="button-lime">
-              Raziščite povezave <span>↗</span>
-            </PovezavaVAplikacijo>
-          </div>
+          <Link className="button-lime" to="/javna-omrezja">
+            Raziščite povezave <span>↗</span>
+          </Link>
 
           <div className="hero-note">
             <span className="hero-note-icon">✓</span>

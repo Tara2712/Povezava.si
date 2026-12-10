@@ -31,7 +31,6 @@ function Prednosti() {
             </div>
             <h3>{prednost.naslov}</h3>
             <p>{prednost.opis}</p>
-            <span className="card-arrow">↗</span>
           </article>
         ))}
       </div>
