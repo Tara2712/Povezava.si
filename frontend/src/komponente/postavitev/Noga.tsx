@@ -24,8 +24,7 @@ function Noga() {
 
         <PovezavaVAplikacijo className="footer-app-link">
           Raziščite povezave ↗
-        </PovezavaVAplikacijo>
-      </div>
+        </PovezavaVAplikacijo>      </div>
 
       <div className="section-container footer-velik" aria-hidden="true">
         povezava.si
