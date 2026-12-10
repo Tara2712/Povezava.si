@@ -5,7 +5,12 @@ import type { StanjeShranjevanja } from "../komponente/omrezje/GlavaOmrezja";
 import OrodnaVrstica from "../komponente/omrezje/OrodnaVrstica";
 import PlatnoOmrezja from "../komponente/omrezje/PlatnoOmrezja";
 import { PRIVZETI_NASLOV_OMREZJA } from "../podatki/omrezje";
-import type { OpombaOmrezja, PovezavaOmrezja, Vozlisce } from "../podatki/omrezje";
+import type {
+  OpombaOmrezja,
+  PodatkiOmrezja,
+  PovezavaOmrezja,
+  Vozlisce,
+} from "../podatki/omrezje";
 import { shraniOmrezje } from "../storitve/omrezje";
 import { izvoziOmrezjeVPdf } from "../storitve/izvozPdf";
 import type { RezultatIskanja } from "../storitve/omrezje";
@@ -29,6 +34,14 @@ function izracunajPolozaj(indeks: number) {
   };
 }
 
+function prostiPolozaj(vozlisca: Vozlisce[]) {
+  for (let indeks = 0; ; indeks++) {
+    const polozaj = izracunajPolozaj(indeks);
+    const zasedeno = vozlisca.some((v) => v.x === polozaj.x && v.y === polozaj.y);
+    if (!zasedeno || indeks > vozlisca.length) return polozaj;
+  }
+}
+
 function besediloNapakeShranjevanja(napaka: unknown): string {
   const koda =
     typeof napaka === "object" && napaka !== null && "code" in napaka
@@ -45,15 +58,24 @@ function besediloNapakeShranjevanja(napaka: unknown): string {
   return "Shranjevanje ni uspelo. Poskusite znova.";
 }
 
-function Omrezje() {
-  const [vozlisca, setVozlisca] = useState<Vozlisce[]>([]);
-  const [povezave, setPovezave] = useState<PovezavaOmrezja[]>([]);
-  const [opombe, setOpombe] = useState<OpombaOmrezja[]>([]);
+export interface ZacetnoOmrezje {
+  id: string;
+  podatki: PodatkiOmrezja;
+}
+
+interface OmrezjeProps {
+  zacetno?: ZacetnoOmrezje;
+}
+
+function Omrezje({ zacetno }: OmrezjeProps) {
+  const [vozlisca, setVozlisca] = useState<Vozlisce[]>(zacetno?.podatki.vozlisca ?? []);
+  const [povezave, setPovezave] = useState<PovezavaOmrezja[]>(zacetno?.podatki.povezave ?? []);
+  const [opombe, setOpombe] = useState<OpombaOmrezja[]>(zacetno?.podatki.opombe ?? []);
   const [pripenjanje, setPripenjanje] = useState(false);
-  const [naslov, setNaslov] = useState(PRIVZETI_NASLOV_OMREZJA);
-  const [jeJavno, setJeJavno] = useState(false);
-  const [zapiski, setZapiski] = useState("");
-  const [omrezjeId, setOmrezjeId] = useState<string | null>(null);
+  const [naslov, setNaslov] = useState(zacetno?.podatki.naslov ?? PRIVZETI_NASLOV_OMREZJA);
+  const [jeJavno, setJeJavno] = useState(zacetno?.podatki.javno ?? false);
+  const [zapiski, setZapiski] = useState(zacetno?.podatki.zapiski ?? "");
+  const [omrezjeId, setOmrezjeId] = useState<string | null>(zacetno?.id ?? null);
   const [stanje, setStanje] = useState<StanjeShranjevanja>("mirovanje");
   const [sporocilo, setSporocilo] = useState("");
 
@@ -153,6 +175,14 @@ function Omrezje() {
     setOpombe((prejsnje) => prejsnje.filter((o) => o.id !== opombaId));
   }
 
+    function odstraniVozlisce(vozlisceId: string) {
+      setVozlisca((prejsnja) => prejsnja.filter((v) => v.id !== vozlisceId));
+      setPovezave((prejsnje) =>
+        prejsnje.filter((p) => p.izVozliscaId !== vozlisceId && p.vVozlisceId !== vozlisceId),
+      );
+      setOpombe((prejsnje) => prejsnje.filter((o) => o.vozlisceId !== vozlisceId));
+    }
+
   function dodajVozlisce(rezultat: RezultatIskanja) {
     setVozlisca((prejsnja) => {
       if (prejsnja.some((vozlisce) => vozlisce.id === rezultat.id)) return prejsnja;
@@ -164,7 +194,7 @@ function Omrezje() {
           ime: rezultat.ime,
           vrsta: rezultat.vrsta,
           izvor: rezultat.izvor ?? "baza",
-          ...izracunajPolozaj(prejsnja.length),
+          ...prostiPolozaj(prejsnja),
         },
       ];
     });
@@ -215,6 +245,7 @@ function Omrezje() {
           priPovezavi={dodajPovezavo}
           priOznaki={nastaviOznako}
           priBrisanjuPovezave={izbrisiPovezavo}
+          priOdstranitviVozlisca={odstraniVozlisce}
         />
       </div>
     </main>
