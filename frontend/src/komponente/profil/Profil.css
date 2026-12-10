@@ -1,0 +1,614 @@
+.profil-vsebina {
+  max-width: 980px;
+}
+
+.profil-glava {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.profil-glava h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.profil-nazaj {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 9px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  color: var(--ink);
+  background: var(--white);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.profil-nazaj span {
+  transition: transform 0.2s var(--ease);
+}
+
+.profil-nazaj:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.profil-nazaj:hover span {
+  transform: translateX(-3px);
+}
+
+.profil-nazaj:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.profil-kartica {
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: 0 20px 50px rgba(20, 26, 22, 0.05);
+}
+
+.profil-kartica h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Povzetek profila */
+.profil-povzetek {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.profil-podatki {
+  min-width: 0;
+  flex: 1;
+}
+
+.profil-podatki h2 {
+  font-size: 26px;
+}
+
+.profil-podatki p {
+  margin: 6px 0 4px;
+  color: var(--muted);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.profil-podatki small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.profil-gumb {
+  flex: none;
+}
+
+/* Seznam omrežij */
+.profil-razdelek-glava {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.profil-stevec {
+  min-width: 26px;
+  padding: 3px 9px;
+  border-radius: var(--pill);
+  color: var(--green-dark);
+  background: var(--green-light);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.profil-omrezja {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profil-omrezja li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 4px;
+  border-top: 1px solid var(--line);
+}
+
+.profil-omrezja li div {
+  min-width: 0;
+}
+
+.profil-omrezja strong,
+.profil-omrezja small {
+  display: block;
+}
+
+.profil-omrezja strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profil-omrezja small {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.profil-oznaka {
+  flex: none;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.profil-oznaka.javno {
+  border-color: transparent;
+  color: var(--green-dark);
+  background: var(--green-light);
+}
+
+.profil-prazno {
+  padding: 26px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.profil-prazno p {
+  margin: 0 0 10px;
+  color: var(--muted);
+}
+
+.text-link-temen {
+  color: var(--green);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.text-link-temen:hover {
+  text-decoration: underline;
+}
+
+.profil-sporocilo {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.profil-sporocilo.napaka {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  color: #b3261e;
+  background: #fbe9e7;
+}
+
+.profil-sporocilo.uspeh {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--green-dark);
+  background: var(--green-light);
+}
+
+/* Nastavitve */
+.nastavitve-razdelek {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 16px 32px;
+}
+
+.nastavitve-razdelek > .profil-sporocilo {
+  grid-column: 2;
+}
+
+.nastavitve-opis p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.nastavitve-opis strong {
+  color: var(--ink);
+}
+
+.nastavitve-slika {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.nastavitve-gumbi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.nastavitve-gumbi button,
+.nastavitve-obrazec button {
+  border: 0;
+  cursor: pointer;
+}
+
+.nastavitve-sekundarni {
+  padding: 15px 22px;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--pill);
+  color: var(--ink);
+  background: var(--white);
+  font-size: 14px;
+  font-weight: 650;
+  transition: border-color 0.2s;
+}
+
+.nastavitve-sekundarni:hover:not(:disabled) {
+  border-color: #b3261e !important;
+  color: #b3261e;
+}
+
+.nastavitve-obrazec {
+  max-width: 420px;
+  display: grid;
+  gap: 14px;
+}
+
+.nastavitve-obrazec label {
+  display: grid;
+  gap: 7px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.nastavitve-obrazec input {
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: var(--white);
+  font-size: 15px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.nastavitve-obrazec input:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px var(--green-light);
+}
+
+.nastavitve-obrazec .button-primary {
+  justify-self: start;
+}
+
+.nastavitve-gumbi button:disabled,
+.nastavitve-obrazec button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 800px) {
+  .nastavitve-razdelek {
+    grid-template-columns: 1fr;
+  }
+
+  .nastavitve-razdelek > .profil-sporocilo {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 700px) {
+  .profil-povzetek {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .profil-nazaj {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 9px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  color: var(--ink);
+  background: var(--white);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.profil-nazaj span {
+  transition: transform 0.2s var(--ease);
+}
+
+.profil-nazaj:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.profil-nazaj:hover span {
+  transform: translateX(-3px);
+}
+
+.profil-nazaj:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.profil-kartica {
+    padding: 20px;
+  }
+
+  .profil-glava h1 {
+    font-size: 26px;
+  }
+}
+
+/* Filtri omrežij */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.profil-filtri {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.profil-filter-iskanje {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: var(--white);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.profil-filter-iskanje:focus-within {
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px var(--green-light);
+}
+
+.profil-filter-iskanje svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.profil-filter-iskanje input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 0;
+  border: 0;
+  outline: none;
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+}
+
+.profil-filter-vidnost {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: var(--cream);
+}
+
+.profil-filter-vidnost button {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: var(--pill);
+  color: var(--muted);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.profil-filter-vidnost button:hover {
+  color: var(--ink);
+}
+
+.profil-filter-vidnost button[aria-pressed="true"] {
+  color: var(--white);
+  background: var(--green);
+}
+
+.profil-filter-vidnost button:focus-visible,
+.profil-ponastavi:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.profil-filter-izbira {
+  display: grid;
+  gap: 5px;
+}
+
+.profil-filter-izbira span {
+  padding-left: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.profil-filter-izbira select {
+  padding: 10px 36px 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  color: var(--ink);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2368706a' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      no-repeat right 12px center / 16px,
+    var(--white);
+  font: inherit;
+  font-size: 14px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.profil-filter-izbira select:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px var(--green-light);
+}
+
+.profil-ponastavi {
+  padding: 9px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  color: var(--ink);
+  background: var(--white);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.profil-ponastavi:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+@media (max-width: 700px) {
+  .profil-filtri {
+    align-items: stretch;
+  }
+
+  .profil-filter-iskanje,
+  .profil-filter-vidnost,
+  .profil-filter-izbira {
+    flex: 1 1 100%;
+  }
+
+  .profil-filter-vidnost button {
+    flex: 1;
+  }
+}
+
+/* Izvoz omrežja v PDF */
+.profil-omrezja li .profil-omrezje-desno {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profil-izvoz {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  color: var(--ink);
+  background: var(--white);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.profil-izvoz svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.profil-izvoz:hover:not(:disabled) {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.profil-izvoz:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.profil-izvoz:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.profil-izvoz-napaka {
+  color: #b3261e;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.profil-omrezje-povezava {
+  color: inherit;
+  text-decoration: none;
+}
+
+.profil-omrezje-povezava:hover {
+  color: var(--green);
+  text-decoration: underline;
+}
+
+.profil-omrezje-povezava:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
