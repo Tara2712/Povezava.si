@@ -56,3 +56,8 @@
   font-size: 13px;
   text-align: center;
 }
+
+.ogled-graf .omrezje-vozlisce-zadetek {
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px var(--green-light), 0 8px 25px rgba(35, 71, 53, 0.12);
+}

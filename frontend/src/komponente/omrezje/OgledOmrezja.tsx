@@ -11,6 +11,7 @@ interface OgledOmrezjaProps {
   vozlisca: Vozlisce[];
   povezave: PovezavaOmrezja[];
   opombe: OpombaOmrezja[];
+  poudarjena?: string[];
 }
 
 interface Tocka {
@@ -42,7 +43,7 @@ function jeVeljavno(vozlisce: Vozlisce) {
   return Number.isFinite(vozlisce.x) && Number.isFinite(vozlisce.y);
 }
 
-function OgledOmrezja({ vozlisca, povezave, opombe }: OgledOmrezjaProps) {
+function OgledOmrezja({ vozlisca, povezave, opombe, poudarjena = [] }: OgledOmrezjaProps) {
   const [sirinaOkvira, setSirinaOkvira] = useState(0);
   const [velikosti, setVelikosti] = useState<Velikosti>({});
   const okvirRef = useRef<HTMLDivElement>(null);
@@ -218,9 +219,9 @@ function OgledOmrezja({ vozlisca, povezave, opombe }: OgledOmrezjaProps) {
               <div
                 key={vozlisce.id}
                 className={
-                  vozlisce.izvor === "uporabnik"
-                    ? "omrezje-vozlisce omrezje-vozlisce-dodano"
-                    : "omrezje-vozlisce"
+                  "omrezje-vozlisce" +
+                  (vozlisce.izvor === "uporabnik" ? " omrezje-vozlisce-dodano" : "") +
+                  (poudarjena.includes(vozlisce.id) ? " omrezje-vozlisce-zadetek" : "")
                 }
                 data-vozlisce-id={vozlisce.id}
                 style={{ left: `${vozlisce.x}%`, top: `${vozlisce.y}%` }}
