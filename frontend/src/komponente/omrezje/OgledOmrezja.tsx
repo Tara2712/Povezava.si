@@ -52,9 +52,7 @@ function OgledOmrezja({ vozlisca, povezave, opombe }: OgledOmrezjaProps) {
   const veljavna = vozlisca.filter(jeVeljavno);
   const poId = new Map(veljavna.map((vozlisce) => [vozlisce.id, vozlisce]));
   const raztezanost =
-    sirinaOkvira > 0
-      ? Math.min(1, Math.max(NAJMANJSA_RAZTEZNOST, sirinaOkvira / SIRINA))
-      : 1;
+    sirinaOkvira > 0 ? Math.max(NAJMANJSA_RAZTEZNOST, sirinaOkvira / SIRINA) : 1;
 
   useLayoutEffect(() => {
     const okvir = okvirRef.current;

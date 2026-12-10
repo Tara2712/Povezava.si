@@ -2,6 +2,10 @@
   max-width: 980px;
 }
 
+.profil-vsebina-siroka {
+  max-width: none;
+}
+
 .profil-glava {
   display: flex;
   align-items: flex-start;

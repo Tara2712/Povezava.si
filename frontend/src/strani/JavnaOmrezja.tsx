@@ -104,7 +104,7 @@ function JavnaOmrezja() {
   }
 
   return (
-    <ProfilPostavitev naslov="Javna omrežja">
+    <ProfilPostavitev naslov="Javna omrežja" siroko>
       <section className="profil-kartica">
         <div className="profil-razdelek-glava">
           <h2>Vsa javna omrežja</h2>
