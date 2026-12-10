@@ -29,6 +29,14 @@ function izracunajPolozaj(indeks: number) {
   };
 }
 
+function prostiPolozaj(vozlisca: Vozlisce[]) {
+  for (let indeks = 0; ; indeks++) {
+    const polozaj = izracunajPolozaj(indeks);
+    const zasedeno = vozlisca.some((v) => v.x === polozaj.x && v.y === polozaj.y);
+    if (!zasedeno || indeks > vozlisca.length) return polozaj;
+  }
+}
+
 function besediloNapakeShranjevanja(napaka: unknown): string {
   const koda =
     typeof napaka === "object" && napaka !== null && "code" in napaka
@@ -153,6 +161,14 @@ function Omrezje() {
     setOpombe((prejsnje) => prejsnje.filter((o) => o.id !== opombaId));
   }
 
+    function odstraniVozlisce(vozlisceId: string) {
+      setVozlisca((prejsnja) => prejsnja.filter((v) => v.id !== vozlisceId));
+      setPovezave((prejsnje) =>
+        prejsnje.filter((p) => p.izVozliscaId !== vozlisceId && p.vVozlisceId !== vozlisceId),
+      );
+      setOpombe((prejsnje) => prejsnje.filter((o) => o.vozlisceId !== vozlisceId));
+    }
+
   function dodajVozlisce(rezultat: RezultatIskanja) {
     setVozlisca((prejsnja) => {
       if (prejsnja.some((vozlisce) => vozlisce.id === rezultat.id)) return prejsnja;
@@ -164,7 +180,7 @@ function Omrezje() {
           ime: rezultat.ime,
           vrsta: rezultat.vrsta,
           izvor: rezultat.izvor ?? "baza",
-          ...izracunajPolozaj(prejsnja.length),
+          ...prostiPolozaj(prejsnja),
         },
       ];
     });
@@ -215,6 +231,7 @@ function Omrezje() {
           priPovezavi={dodajPovezavo}
           priOznaki={nastaviOznako}
           priBrisanjuPovezave={izbrisiPovezavo}
+          priOdstranitviVozlisca={odstraniVozlisce}
         />
       </div>
     </main>
