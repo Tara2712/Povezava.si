@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAvtentikacija } from "../komponente/avtentikacija/AvtentikacijaKontekst";
+import OgledOmrezja from "../komponente/omrezje/OgledOmrezja";
 import ProfilPostavitev from "../komponente/profil/ProfilPostavitev";
+import "../style/JavnaOmrezja.css";
 import { pridobiJavnaOmrezja } from "../storitve/javnaOmrezja";
 import type { JavnoOmrezje } from "../storitve/javnaOmrezja";
 import { pridobiOmrezje } from "../storitve/profil";
@@ -171,10 +173,10 @@ function JavnaOmrezja() {
         )}
 
         {prikazana.length > 0 && (
-          <ul className="profil-omrezja">
+          <ul className="profil-omrezja javna-omrezja">
             {prikazana.map((omrezje) => (
               <li key={omrezje.id}>
-                <div>
+                <div className="javna-omrezje-opis">
                   <strong>{omrezje.naslov}</strong>
                   <small>
                     {omrezje.avtorIme} · {omrezje.steviloVozlisc}{" "}
@@ -205,6 +207,12 @@ function JavnaOmrezja() {
                     </svg>
                   </button>
                 </div>
+
+                <OgledOmrezja
+                  vozlisca={omrezje.vozlisca}
+                  povezave={omrezje.povezave}
+                  opombe={omrezje.opombe}
+                />
               </li>
             ))}
           </ul>
