@@ -1,0 +1,86 @@
+.omrezje-opomba {
+  position: absolute;
+  z-index: 3;
+  width: 170px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: var(--white);
+  box-shadow: 0 5px 20px rgba(35, 71, 53, 0.06);
+  transform: translate(-50%, -50%);
+}
+
+.omrezje-opomba.vlecenje {
+  border-color: var(--green);
+  box-shadow: 0 12px 30px rgba(35, 71, 53, 0.14);
+}
+
+.omrezje-opomba-glava {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 4px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--green);
+  background: var(--green-light);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: grab;
+  touch-action: none;
+}
+
+.omrezje-opomba.vlecenje .omrezje-opomba-glava {
+  cursor: grabbing;
+}
+
+.omrezje-opomba-brisi {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--muted);
+  background: transparent;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.omrezje-opomba-brisi:hover {
+  color: #b3261e;
+}
+
+.omrezje-opomba-besedilo,
+.omrezje-opomba-vnos {
+  display: block;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.omrezje-opomba-besedilo {
+  max-height: 150px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  cursor: text;
+}
+
+.omrezje-opomba-vnos {
+  resize: none;
+  outline: 0;
+}
+
+@media (max-width: 700px) {
+  .omrezje-opomba {
+    width: 130px;
+  }
+}

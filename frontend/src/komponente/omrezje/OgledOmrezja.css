@@ -1,0 +1,58 @@
+.ogled-omrezja {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.ogled-merilo {
+  position: relative;
+  overflow: hidden;
+}
+
+.ogled-graf {
+  position: absolute;
+  top: 0;
+  left: 0;
+  flex: none;
+  min-height: 0;
+  transform-origin: 0 0;
+}
+
+.ogled-graf .omrezje-oznaka-gumb,
+.ogled-graf .omrezje-opomba-besedilo,
+.ogled-graf .omrezje-opomba-glava {
+  cursor: default;
+}
+
+.ogled-graf .omrezje-oznaka-gumb {
+  display: block;
+}
+
+.ogled-graf .omrezje-vozlisce {
+  gap: 9px;
+  padding: 10px 12px;
+}
+
+.ogled-graf .omrezje-vozlisce strong {
+  max-width: 200px;
+  font-size: 11px;
+}
+
+.ogled-graf .omrezje-vozlisce small {
+  font-size: 9px;
+}
+
+.ogled-graf .omrezje-opomba {
+  width: 170px;
+}
+
+.ogled-prazno {
+  margin: 0;
+  padding: 18px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
