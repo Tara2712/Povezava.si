@@ -1,16 +1,34 @@
 .button-primary,
 .button-secondary,
-.button-light {
+.button-light,
+.button-lime {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 23px;
-  padding: 16px 21px;
-  border-radius: 4px;
-  font-size: 13px;
+  gap: 18px;
+  padding: 15px 24px;
+  border-radius: var(--pill);
+  font-size: 14px;
   font-weight: 650;
   text-decoration: none;
-  transition: all 0.2s;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    transform 0.25s var(--ease),
+    box-shadow 0.25s;
+}
+
+.button-primary span,
+.button-lime span,
+.button-light span {
+  display: inline-block;
+  transition: transform 0.25s var(--ease);
+}
+
+.button-primary:hover span,
+.button-lime:hover span,
+.button-light:hover span {
+  transform: translate(3px, -3px);
 }
 
 .button-primary {
@@ -21,6 +39,17 @@
 .button-primary:hover {
   background: var(--green-dark);
   transform: translateY(-2px);
+}
+
+.button-lime {
+  color: var(--dark);
+  background: var(--lime);
+}
+
+.button-lime:hover {
+  background: var(--lime-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(200, 240, 143, 0.18);
 }
 
 .button-secondary {
@@ -40,5 +69,5 @@
 
 .button-light:hover {
   transform: translateY(-2px);
-  background: #eaf0e8;
+  background: var(--green-light);
 }

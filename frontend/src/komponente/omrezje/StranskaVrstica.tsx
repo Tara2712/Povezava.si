@@ -6,7 +6,7 @@ import "./StranskaVrstica.css";
 function StranskaVrstica() {
   return (
     <aside className="omrezje-stranska">
-      <Logotip ariaOznaka="Povezava.si" />
+      <Logotip href="/" ariaOznaka="Povezava.si domov" />
 
       <nav className="omrezje-stranska-navigacija" aria-label="Meni">
         {STRANSKI_MENI.map((postavka) => (

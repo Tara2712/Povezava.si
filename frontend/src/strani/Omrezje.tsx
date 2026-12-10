@@ -7,6 +7,7 @@ import PlatnoOmrezja from "../komponente/omrezje/PlatnoOmrezja";
 import { PRIVZETI_NASLOV_OMREZJA } from "../podatki/omrezje";
 import type { OpombaOmrezja, PovezavaOmrezja, Vozlisce } from "../podatki/omrezje";
 import { shraniOmrezje } from "../storitve/omrezje";
+import { izvoziOmrezjeVPdf } from "../storitve/izvozPdf";
 import type { RezultatIskanja } from "../storitve/omrezje";
 import "../style/Omrezje.css";
 
@@ -178,6 +179,16 @@ function Omrezje() {
           naslov={naslov}
           priSpremembiNaslova={setNaslov}
           priShranjevanju={shrani}
+          priIzvozu={() =>
+            izvoziOmrezjeVPdf({
+              naslov,
+              javno: jeJavno,
+              zapiski,
+              vozlisca,
+              povezave,
+              opombe,
+            })
+          }
           stanje={stanje}
           sporocilo={sporocilo}
         />

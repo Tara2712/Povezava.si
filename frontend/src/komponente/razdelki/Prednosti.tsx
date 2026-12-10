@@ -1,10 +1,11 @@
+import type { CSSProperties } from "react";
 import { PREDNOSTI } from "../../podatki/prednosti";
 import "./Prednosti.css";
 
 function Prednosti() {
   return (
     <section className="benefits-section section-container" id="prednosti">
-      <div className="section-heading">
+      <div className="section-heading pojavi">
         <span className="eyebrow">PREDNOSTI PLATFORME</span>
         <h2>
           Vse pomembne povezave.
@@ -18,8 +19,12 @@ function Prednosti() {
       </div>
 
       <div className="benefits-grid">
-        {PREDNOSTI.map((prednost) => (
-          <article className="benefit-card" key={prednost.stevilka}>
+        {PREDNOSTI.map((prednost, indeks) => (
+          <article
+            className="benefit-card pojavi"
+            key={prednost.stevilka}
+            style={{ "--zamik": `${indeks * 90}ms` } as CSSProperties}
+          >
             <div className="benefit-card-top">
               <span className="benefit-icon">{prednost.ikona}</span>
               <span className="benefit-number">{prednost.stevilka}</span>

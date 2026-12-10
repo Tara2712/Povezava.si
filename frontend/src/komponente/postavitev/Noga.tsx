@@ -1,11 +1,12 @@
 import Logotip from "./Logotip";
+import NavigacijskaPovezava from "./NavigacijskaPovezava";
+import PovezavaVAplikacijo from "../avtentikacija/PovezavaVAplikacijo";
 import { NAVIGACIJSKE_POVEZAVE } from "../../podatki/navigacija";
 import "./Noga.css";
-import { Link } from "react-router-dom";
 
 function Noga() {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer temno">
       <div className="section-container footer-top">
         <Logotip dodatenRazred="footer-brand" />
 
@@ -16,22 +17,17 @@ function Noga() {
         </p>
 
         <nav className="footer-nav">
-          {NAVIGACIJSKE_POVEZAVE.map((povezava) =>
-            povezava.href.startsWith("/") ? (
-              <Link to={povezava.href} key={povezava.oznaka}>
-                {povezava.oznaka}
-              </Link>
-            ) : (
-              <a href={povezava.href} key={povezava.oznaka}>
-                {povezava.oznaka}
-              </a>
-            )
-          )}
+          {NAVIGACIJSKE_POVEZAVE.map((povezava) => (
+            <NavigacijskaPovezava povezava={povezava} key={povezava.oznaka} />
+          ))}
         </nav>
 
-        <a className="footer-app-link" href="/app">
+        <PovezavaVAplikacijo className="footer-app-link">
           Raziščite povezave ↗
-        </a>
+        </PovezavaVAplikacijo>      </div>
+
+      <div className="section-container footer-velik" aria-hidden="true">
+        povezava.si
       </div>
 
       <div className="section-container footer-bottom">

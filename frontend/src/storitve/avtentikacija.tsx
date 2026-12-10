@@ -51,7 +51,14 @@ export function besediloNapake(napaka: unknown): string {
         return "Prijava je bila prekinjena.";
       case "auth/popup-blocked":
         return "Brskalnik je blokiral pojavno okno. Dovolite ga in poskusite znova.";
+      case "auth/requires-recent-login":
+        return "Zaradi varnosti se odjavite, ponovno prijavite in poskusite znova.";
+      case "auth/operation-not-allowed":
+        return "Ta sprememba trenutno ni omogočena.";
     }
+  }
+  if (napaka instanceof Error && napaka.message === "NALAGANJE_SLIKE") {
+    return "Nalaganje slike ni uspelo. Poskusite znova.";
   }
   return "Prišlo je do napake. Poskusite znova.";
 }

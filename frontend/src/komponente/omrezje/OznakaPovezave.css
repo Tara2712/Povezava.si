@@ -12,7 +12,7 @@
   overflow: hidden;
   padding: 5px 10px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   color: var(--ink);
   background: var(--white);
   box-shadow: 0 5px 20px rgba(35, 71, 53, 0.06);
@@ -64,7 +64,7 @@
   width: 150px;
   padding: 6px 10px;
   border: 1px solid var(--green);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   outline: 2px solid var(--green-light);
   color: var(--ink);
   background: var(--white);
