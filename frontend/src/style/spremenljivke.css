@@ -1,0 +1,30 @@
+:root {
+  /* Svetla (kremna) tema */
+  --ink: #141a16;
+  --muted: #68706a;
+  --green: #2c5a42;
+  --green-dark: #1d4130;
+  --green-light: #e3ebd8;
+  --cream: #f2eee6;
+  --cream-dark: #e8e2d6;
+  --line: #e0dacd;
+  --white: #ffffff;
+
+  /* Temni (gozdno zeleni) razdelki in poudarek */
+  --dark: #1f3a2e;
+  --dark-2: #26453a;
+  --dark-3: #2e5044;
+  --dark-deep: #162a21;
+  --dark-line: rgba(255, 255, 255, 0.12);
+  --on-dark: #f4f1e9;
+  --on-dark-muted: #b3c2b6;
+  --lime: #c8f08f;
+  --lime-dark: #a8d86a;
+
+  /* Oblike */
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --pill: 999px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}

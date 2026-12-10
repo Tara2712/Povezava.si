@@ -1,0 +1,98 @@
+.site-footer {
+  padding-top: 80px;
+  border-top: 1px solid var(--dark-line);
+  overflow: hidden;
+}
+
+.footer-top {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1.3fr auto;
+  align-items: start;
+  gap: 35px;
+  padding-bottom: 40px;
+}
+
+.footer-top > p {
+  margin: 4px 0 0;
+  color: var(--on-dark-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.footer-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 20px;
+}
+
+.footer-app-link {
+  display: inline-flex;
+  padding: 12px 20px;
+  border-radius: var(--pill);
+  color: var(--dark);
+  background: var(--lime);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.25s,
+    transform 0.25s var(--ease);
+}
+
+.footer-app-link:hover {
+  background: var(--lime-dark);
+  transform: translateY(-2px);
+}
+
+/* Velik napis v ozadju noge */
+.footer-velik {
+  margin-top: 10px;
+  color: transparent;
+  font-size: clamp(64px, 15.5vw, 220px);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 0.85;
+  white-space: nowrap;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02));
+  -webkit-background-clip: text;
+  background-clip: text;
+  user-select: none;
+}
+
+.footer-bottom {
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid var(--dark-line);
+  color: var(--on-dark-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 950px) {
+  .footer-top {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .site-footer {
+    padding-top: 60px;
+  }
+
+  .footer-top {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+
+  .footer-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 18px;
+    padding-bottom: 18px;
+    gap: 8px;
+  }
+}
