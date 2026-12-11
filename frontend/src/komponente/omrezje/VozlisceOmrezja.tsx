@@ -1,8 +1,10 @@
 import { useRef, useState } from "react";
-import type { PointerEvent, RefObject } from "react";
+import type { ChangeEvent, PointerEvent, RefObject } from "react";
 import IkonaOseba from "../vizualizacije/IkonaOseba";
 import IkonaPodjetje from "../vizualizacije/IkonaPodjetje";
+import PovecavaSlike from "./PovecavaSlike";
 import type { Vozlisce } from "../../podatki/omrezje";
+import type { PodrobnostiVozlisca } from "../../storitve/podrobnostiVozlisc";
 
 interface VozlisceOmrezjaProps {
   vozlisce: Vozlisce;
@@ -12,6 +14,8 @@ interface VozlisceOmrezjaProps {
   priOdstranitvi: (id: string) => void;
   grafRef: RefObject<HTMLDivElement | null>;
   priPremiku?: (id: string, x: number, y: number) => void;
+  podrobnosti?: PodrobnostiVozlisca;
+  priSliki?: (id: string, datoteka: File | null) => Promise<void>;
 }
 
 function VozlisceOmrezja({
@@ -22,9 +26,16 @@ function VozlisceOmrezja({
   priOdstranitvi,
   grafRef,
   priPremiku,
+  podrobnosti,
+  priSliki,
 }: VozlisceOmrezjaProps) {
   const [jeVlecenje, setJeVlecenje] = useState(false);
+  const [nalagamSliko, setNalagamSliko] = useState(false);
+  const [napakaSlike, setNapakaSlike] = useState("");
+  const [povecava, setPovecava] = useState(false);
   const zamik = useRef({ x: 0, y: 0 });
+  const zacetek = useRef<{ x: number; y: number; naSliki: boolean } | null>(null);
+  const izbiraSlikeRef = useRef<HTMLInputElement>(null);
 
   const jeOseba = vozlisce.vrsta === "oseba";
   let razred = "omrezje-vozlisce";
@@ -44,7 +55,13 @@ function VozlisceOmrezja({
   }
 
   function zacniVlecenje(dogodek: PointerEvent<HTMLDivElement>) {
-    if (!priPremiku || dogodek.button !== 0) return;
+    if (dogodek.button !== 0) return;
+    zacetek.current = {
+      x: dogodek.clientX,
+      y: dogodek.clientY,
+      naSliki: (dogodek.target as HTMLElement).classList.contains("omrezje-vozlisce-slika"),
+    };
+    if (!priPremiku) return;
     const kazalec = kazalecKotOdstotek(dogodek);
     if (!kazalec) return;
 
@@ -53,6 +70,28 @@ function VozlisceOmrezja({
     zamik.current = { x: vozlisce.x - kazalec.x, y: vozlisce.y - kazalec.y };
     setJeVlecenje(true);
   }
+
+  async function spremeniSliko(datoteka: File | null) {
+    if (!priSliki) return;
+    setNalagamSliko(true);
+    setNapakaSlike("");
+    try {
+      await priSliki(vozlisce.id, datoteka);
+    } catch (napaka) {
+      console.error(napaka);
+      setNapakaSlike(napaka instanceof Error && napaka.message ? napaka.message : "Slike ni bilo mogoče naložiti.");
+    } finally {
+      setNalagamSliko(false);
+    }
+  }
+
+  function izbranaSlika(dogodek: ChangeEvent<HTMLInputElement>) {
+    const datoteka = dogodek.target.files?.[0];
+    dogodek.target.value = "";
+    if (datoteka) void spremeniSliko(datoteka);
+  }
+
+  const ustaviVlecenje = (dogodek: PointerEvent) => dogodek.stopPropagation();
 
   function vleci(dogodek: PointerEvent<HTMLDivElement>) {
     if (!jeVlecenje || !priPremiku) return;
@@ -74,17 +113,82 @@ function VozlisceOmrezja({
       onClick={priKliku}
       onPointerDown={zacniVlecenje}
       onPointerMove={vleci}
-      onPointerUp={() => setJeVlecenje(false)}
+      onPointerUp={(dogodek) => {
+        setJeVlecenje(false);
+        const z = zacetek.current;
+        zacetek.current = null;
+        const brezPremika =
+          z && Math.hypot(dogodek.clientX - z.x, dogodek.clientY - z.y) < 4;
+        if (z?.naSliki && brezPremika && vozlisce.slika && !priKliku) setPovecava(true);
+      }}
       onPointerCancel={() => setJeVlecenje(false)}
-      title={priPremiku ? "Povleci za premik" : undefined}
+      title={podrobnosti?.namig ?? vozlisce.ime}
       style={{ left: `${vozlisce.x}%`, top: `${vozlisce.y}%` }}
     >
       <span className="omrezje-vozlisce-ikona">
-        {jeOseba ? <IkonaOseba velikost={16} /> : <IkonaPodjetje velikost={16} />}
+        {jeOseba && vozlisce.slika ? (
+          <img className="omrezje-vozlisce-slika" src={vozlisce.slika} alt="" />
+        ) : jeOseba ? (
+          <IkonaOseba velikost={16} />
+        ) : (
+          <IkonaPodjetje velikost={16} />
+        )}
       </span>
       <div>
-        <strong title={vozlisce.ime}>{vozlisce.ime}</strong>
+        <strong>{vozlisce.ime}</strong>
         <small>{jeOseba ? "Oseba" : "Podjetje"}</small>
+        {podrobnosti?.vrstice.map((vrstica) => (
+          <small className="omrezje-vozlisce-podatek" key={vrstica}>
+            {vrstica}
+          </small>
+        ))}
+
+        {jeOseba && priSliki && (
+          <span className="omrezje-vozlisce-slika-gumbi">
+            <button
+              type="button"
+              disabled={nalagamSliko}
+              onPointerDown={ustaviVlecenje}
+              onClick={(dogodek) => {
+                dogodek.stopPropagation();
+                izbiraSlikeRef.current?.click();
+              }}
+            >
+              {nalagamSliko ? "Nalagam ..." : vozlisce.slika ? "Zamenjaj sliko" : "Dodaj sliko"}
+            </button>
+            {vozlisce.slika && !nalagamSliko && (
+              <button
+                type="button"
+                onPointerDown={ustaviVlecenje}
+                onClick={(dogodek) => {
+                  dogodek.stopPropagation();
+                  void spremeniSliko(null);
+                }}
+              >
+                Odstrani
+              </button>
+            )}
+            <input
+              ref={izbiraSlikeRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              hidden
+              onChange={izbranaSlika}
+            />
+          </span>
+        )}
+        {povecava && vozlisce.slika && (
+          <PovecavaSlike
+            slika={vozlisce.slika}
+            ime={vozlisce.ime}
+            priZapiranju={() => setPovecava(false)}
+          />
+        )}
+        {napakaSlike && (
+          <small className="omrezje-vozlisce-napaka" role="alert">
+            {napakaSlike}
+          </small>
+        )}
       </div>
 
       <button

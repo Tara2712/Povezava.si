@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { RefObject } from "react";
 import UporabniskiMeni from "../profil/UporabniskiMeni";
 import IkonaPisalo from "../vizualizacije/IkonaPisalo";
 import "./GlavaOmrezja.css";
@@ -7,6 +8,7 @@ export type StanjeShranjevanja = "mirovanje" | "shranjujem" | "shranjeno" | "nap
 
 interface GlavaOmrezjaProps {
   naslov: string;
+  naslovRef?: RefObject<HTMLInputElement | null>;
   priSpremembiNaslova: (naslov: string) => void;
   priShranjevanju: () => void;
   priIzvozu: () => Promise<void>;
@@ -17,6 +19,7 @@ interface GlavaOmrezjaProps {
 
 function GlavaOmrezja({
   naslov,
+  naslovRef,
   priSpremembiNaslova,
   priShranjevanju,
   priIzvozu,
@@ -45,12 +48,13 @@ function GlavaOmrezja({
         <span className="omrezje-naslov-ikona">
           <IkonaPisalo />
         </span>
-        <span className="omrezje-naslov-okvir" data-vrednost={naslov || "Naslov omrežja"}>
+        <span className="omrezje-naslov-okvir" data-vrednost={naslov || "Vpišite naslov omrežja"}>
           <input
+            ref={naslovRef}
             className="omrezje-naslov"
             value={naslov}
             maxLength={120}
-            placeholder="Naslov omrežja"
+            placeholder="Vpišite naslov omrežja"
             aria-label="Naslov omrežja"
             onChange={(e) => priSpremembiNaslova(e.target.value)}
           />

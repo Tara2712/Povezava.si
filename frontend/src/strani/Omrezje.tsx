@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import StranskaVrstica from "../komponente/omrezje/StranskaVrstica";
 import GlavaOmrezja from "../komponente/omrezje/GlavaOmrezja";
 import type { StanjeShranjevanja } from "../komponente/omrezje/GlavaOmrezja";
@@ -15,6 +15,7 @@ import type {
 import { shraniOmrezje } from "../storitve/omrezje";
 import { izvoziOmrezjeVPdf } from "../storitve/izvozPdf";
 import type { VsebinaRazlicice } from "../storitve/razliciceOmrezja";
+import { naloziSlikoOsebe } from "../storitve/slikeOseb";
 import type { RezultatIskanja } from "../storitve/omrezje";
 import "../style/Omrezje.css";
 
@@ -74,7 +75,8 @@ function Omrezje({ zacetno }: OmrezjeProps) {
   const [povezave, setPovezave] = useState<PovezavaOmrezja[]>(zacetno?.podatki.povezave ?? []);
   const [opombe, setOpombe] = useState<OpombaOmrezja[]>(zacetno?.podatki.opombe ?? []);
   const [pripenjanje, setPripenjanje] = useState(false);
-  const [naslov, setNaslov] = useState(zacetno?.podatki.naslov ?? PRIVZETI_NASLOV_OMREZJA);
+  const [naslov, setNaslov] = useState(zacetno?.podatki.naslov ?? "");
+  const naslovRef = useRef<HTMLInputElement>(null);
   const [jeJavno, setJeJavno] = useState(zacetno?.podatki.javno ?? false);
   const [zapiski, setZapiski] = useState(zacetno?.podatki.zapiski ?? "");
   const [omrezjeId, setOmrezjeId] = useState<string | null>(zacetno?.id ?? null);
@@ -83,13 +85,21 @@ function Omrezje({ zacetno }: OmrezjeProps) {
   const [zgodovinaOdprta, setZgodovinaOdprta] = useState(false);
 
   async function shrani() {
+    const ocisceniNaslov = naslov.trim();
+    if (!ocisceniNaslov || ocisceniNaslov === PRIVZETI_NASLOV_OMREZJA) {
+      setStanje("napaka");
+      setSporocilo("Pred shranjevanjem vpišite naslov omrežja.");
+      naslovRef.current?.focus();
+      return;
+    }
+
     setStanje("shranjujem");
     setSporocilo("");
 
     try {
       const id = await shraniOmrezje(
         {
-          naslov: naslov.trim() || PRIVZETI_NASLOV_OMREZJA,
+          naslov: ocisceniNaslov,
           javno: jeJavno,
           zapiski,
           vozlisca,
@@ -205,6 +215,13 @@ function Omrezje({ zacetno }: OmrezjeProps) {
     );
   }
 
+  async function nastaviSlikoVozlisca(vozlisceId: string, datoteka: File | null) {
+    const slika = datoteka ? await naloziSlikoOsebe(datoteka) : undefined;
+    setVozlisca((prejsnja) =>
+      prejsnja.map((v) => (v.id === vozlisceId ? { ...v, slika } : v)),
+    );
+  }
+
   function izbrisiOpombo(opombaId: string) {
     setOpombe((prejsnje) => prejsnje.filter((o) => o.id !== opombaId));
   }
@@ -241,7 +258,14 @@ function Omrezje({ zacetno }: OmrezjeProps) {
       <div className="omrezje-vsebina">
         <GlavaOmrezja
           naslov={naslov}
-          priSpremembiNaslova={setNaslov}
+          naslovRef={naslovRef}
+          priSpremembiNaslova={(novNaslov) => {
+            setNaslov(novNaslov);
+            if (stanje === "napaka" && novNaslov.trim()) {
+              setStanje("mirovanje");
+              setSporocilo("");
+            }
+          }}
           priShranjevanju={shrani}
           priIzvozu={() =>
             izvoziOmrezjeVPdf({
@@ -282,6 +306,7 @@ function Omrezje({ zacetno }: OmrezjeProps) {
           priBrisanjuPovezave={izbrisiPovezavo}
           priOdstranitviVozlisca={odstraniVozlisce}
           priPremikuVozlisca={premakniVozlisce}
+          priSlikiVozlisca={nastaviSlikoVozlisca}
         />
       </div>
 

@@ -8,6 +8,7 @@ export interface Vozlisce {
   izvor: IzvorVozlisca;
   x: number;
   y: number;
+  slika?: string;
 }
 
 export interface PovezavaOmrezja {

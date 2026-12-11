@@ -1,11 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
+import KontrolePovecave from "./KontrolePovecave";
+import { omejiPovecavo } from "./povecavaPlatna";
 import VozlisceOmrezja from "./VozlisceOmrezja";
 import OznakaPovezave from "./OznakaPovezave";
 import KarticaOpombe from "./KarticaOpombe";
 import Legenda from "./Legenda";
 import ZapiskiOmrezja from "./ZapiskiOmrezja";
 import type { OpombaOmrezja, PovezavaOmrezja, Vozlisce } from "../../podatki/omrezje";
+import { usePodrobnostiVozlisc } from "../../storitve/podrobnostiVozlisc";
 import "./PlatnoOmrezja.css";
 
 interface PlatnoOmrezjaProps {
@@ -27,6 +30,7 @@ interface PlatnoOmrezjaProps {
   priBrisanjuPovezave: (povezavaId: string) => void;
   priOdstranitviVozlisca: (vozlisceId: string) => void;
   priPremikuVozlisca: (vozlisceId: string, x: number, y: number) => void;
+  priSlikiVozlisca: (vozlisceId: string, datoteka: File | null) => Promise<void>;
 }
 
 interface Mere {
@@ -82,14 +86,121 @@ function PlatnoOmrezja({
   priBrisanjuPovezave,
   priOdstranitviVozlisca,
   priPremikuVozlisca,
+  priSlikiVozlisca,
 }: PlatnoOmrezjaProps) {
+  const podrobnosti = usePodrobnostiVozlisc(vozlisca);
   const [mere, setMere] = useState<Mere>(PRAZNE_MERE);
   const [povlek, setPovlek] = useState<Povlek | null>(null);
   const [urejanjeId, setUrejanjeId] = useState<string | null>(null);
   const [urejanjeOpombeId, setUrejanjeOpombeId] = useState<string | null>(null);
   const grafRef = useRef<HTMLDivElement>(null);
+  const oknoRef = useRef<HTMLDivElement>(null);
+
+  const [povecava, setPovecava] = useState(1);
+  const povecavaRef = useRef(1);
+  const [osnova, setOsnova] = useState({ sirina: 0, visina: 0 });
+  const sidro = useRef<{ x: number; y: number; prej: number } | null>(null);
+  const premikPlatna = useRef<{ x: number; y: number; levo: number; zgoraj: number } | null>(null);
+  const [premikamPlatno, setPremikamPlatno] = useState(false);
 
   const izId = povlek?.izId ?? null;
+
+  const robPlatna = (z: number) => ({
+    x: z < 1 ? osnova.sirina * (1 - z) : 0,
+    y: z < 1 ? osnova.visina * (1 - z) : 0,
+  });
+  const praznRob = robPlatna(povecava);
+
+  function nastaviPovecavo(nova: number, x?: number, y?: number) {
+    const okno = oknoRef.current;
+    const omejena = omejiPovecavo(nova);
+    if (!okno || omejena === povecavaRef.current) return;
+
+    sidro.current = {
+      x: x ?? okno.clientWidth / 2,
+      y: y ?? okno.clientHeight / 2,
+      prej: povecavaRef.current,
+    };
+    povecavaRef.current = omejena;
+    setPovecava(omejena);
+  }
+
+  useLayoutEffect(() => {
+    const okno = oknoRef.current;
+    const s = sidro.current;
+    if (!okno || !s) return;
+    sidro.current = null;
+    const prejRob = robPlatna(s.prej);
+    const novRob = robPlatna(povecava);
+    const gx = (okno.scrollLeft + s.x - prejRob.x) / s.prej;
+    const gy = (okno.scrollTop + s.y - prejRob.y) / s.prej;
+    okno.scrollLeft = gx * povecava + novRob.x - s.x;
+    okno.scrollTop = gy * povecava + novRob.y - s.y;
+  }, [povecava]);
+
+  useLayoutEffect(() => {
+    const okno = oknoRef.current;
+    if (!okno) return;
+
+    const izmeri = () =>
+      setOsnova((prejsnja) =>
+        prejsnja.sirina === okno.offsetWidth && prejsnja.visina === okno.offsetHeight
+          ? prejsnja
+          : { sirina: okno.offsetWidth, visina: okno.offsetHeight },
+      );
+    izmeri();
+
+    function priKolescu(dogodek: WheelEvent) {
+      if (!dogodek.ctrlKey && !dogodek.metaKey) return;
+      dogodek.preventDefault();
+      const okvir = okno!.getBoundingClientRect();
+      nastaviPovecavo(
+        povecavaRef.current * Math.exp(-dogodek.deltaY * 0.0015),
+        dogodek.clientX - okvir.left,
+        dogodek.clientY - okvir.top,
+      );
+    }
+
+    const opazovalec = new ResizeObserver(izmeri);
+    opazovalec.observe(okno);
+    okno.addEventListener("wheel", priKolescu, { passive: false });
+    return () => {
+      opazovalec.disconnect();
+      okno.removeEventListener("wheel", priKolescu);
+    };
+  }, []);
+
+  function zacniPremikPlatna(dogodek: PointerEvent<HTMLDivElement>) {
+    const okno = oknoRef.current;
+    if (!okno) return;
+    const cilj = dogodek.target;
+    const jePrazno =
+      cilj === okno || cilj === okno.firstElementChild || cilj === grafRef.current;
+    if (dogodek.button !== 0 || !jePrazno) return;
+    if (okno.scrollWidth <= okno.clientWidth && okno.scrollHeight <= okno.clientHeight) return;
+
+    dogodek.currentTarget.setPointerCapture(dogodek.pointerId);
+    premikPlatna.current = {
+      x: dogodek.clientX,
+      y: dogodek.clientY,
+      levo: okno.scrollLeft,
+      zgoraj: okno.scrollTop,
+    };
+    setPremikamPlatno(true);
+  }
+
+  function premakniPlatno(dogodek: PointerEvent<HTMLDivElement>) {
+    const okno = oknoRef.current;
+    const z = premikPlatna.current;
+    if (!okno || !z) return;
+    okno.scrollLeft = z.levo - (dogodek.clientX - z.x);
+    okno.scrollTop = z.zgoraj - (dogodek.clientY - z.y);
+  }
+
+  function koncajPremikPlatna() {
+    premikPlatna.current = null;
+    setPremikamPlatno(false);
+  }
 
   function najdiVozlisce(id: string) {
     return vozlisca.find((vozlisce) => vozlisce.id === id);
@@ -162,8 +273,8 @@ function PlatnoOmrezja({
         prejsnji
           ? {
               ...prejsnji,
-              x: dogodek.clientX - okvir.left,
-              y: dogodek.clientY - okvir.top,
+              x: (dogodek.clientX - okvir.left) / povecavaRef.current,
+              y: (dogodek.clientY - okvir.top) / povecavaRef.current,
               ciljId: ciljId === prejsnji.izId ? null : ciljId,
             }
           : prejsnji,
@@ -221,8 +332,8 @@ function PlatnoOmrezja({
     setUrejanjeId(null);
     setPovlek({
       izId: id,
-      x: dogodek.clientX - okvir.left,
-      y: dogodek.clientY - okvir.top,
+      x: (dogodek.clientX - okvir.left) / povecavaRef.current,
+      y: (dogodek.clientY - okvir.top) / povecavaRef.current,
       ciljId: null,
     });
   }
@@ -246,156 +357,197 @@ function PlatnoOmrezja({
         <span className={jeJavno ? "aktivno" : undefined}>Javno</span>
       </div>
 
-      <div
-        className={
-          povlek
-            ? "omrezje-graf povlecenje"
-            : pripenjanje
-              ? "omrezje-graf pripenjanje"
-              : "omrezje-graf"
-        }
-        ref={grafRef}
-        aria-label="Graf omrežja"
-      >
+      <div className="omrezje-graf-ovoj">
         {pripenjanje && (
           <p className="omrezje-namig">
             Kliknite element, na katerega želite pripeti opombo (Esc prekliče)
           </p>
         )}
 
-        {vozlisca.length === 0 && (
-          <p className="omrezje-prazno">
-            Z iskanjem zgoraj dodajte podjetja in osebe v omrežje.
-          </p>
-        )}
+        <KontrolePovecave
+          povecava={povecava}
+          priPovecavi={(nova) => nastaviPovecavo(nova)}
+        />
 
-        <svg className="omrezje-povezave" aria-hidden="true">
-          <defs>
-            <marker
-              id="omrezje-puscica"
-              viewBox="0 0 10 10"
-              refX="9"
-              refY="5"
-              markerWidth="9"
-              markerHeight="9"
-              markerUnits="userSpaceOnUse"
-              orient="auto"
-            >
-              <path d="M1 1 L9 5 L1 9 Z" className="omrezje-puscica-glava" />
-            </marker>
-          </defs>
-
-          {povezave.map((povezava) => {
-            const izVozlisca = najdiVozlisce(povezava.izVozliscaId);
-            const vVozlisce = najdiVozlisce(povezava.vVozlisceId);
-            if (!izVozlisca || !vVozlisce) return null;
-
-            const zacetek = rob(izVozlisca, sredisce(vVozlisce));
-            const konec = rob(vVozlisce, sredisce(izVozlisca));
-
-            return (
-              <line
-                key={povezava.id}
-                x1={zacetek.x}
-                y1={zacetek.y}
-                x2={konec.x}
-                y2={konec.y}
-                markerEnd="url(#omrezje-puscica)"
-              />
-            );
-          })}
-
-          {opombe.map((opomba) => {
-            const vozlisce = najdiVozlisce(opomba.vozlisceId);
-            if (!vozlisce) return null;
-
-            const sredinaOpombe = {
-              x: (opomba.x / 100) * mere.sirina,
-              y: (opomba.y / 100) * mere.visina,
-            };
-            const zacetek = rob(vozlisce, sredinaOpombe);
-
-            return (
-              <line
-                className="omrezje-povezava-opomba"
-                key={opomba.id}
-                x1={zacetek.x}
-                y1={zacetek.y}
-                x2={sredinaOpombe.x}
-                y2={sredinaOpombe.y}
-              />
-            );
-          })}
-
-          {povlek && vlecenoVozlisce && (
-            <line
-              className="omrezje-povezava-povlek"
-              x1={rob(vlecenoVozlisce, povlek).x}
-              y1={rob(vlecenoVozlisce, povlek).y}
-              x2={povlek.x}
-              y2={povlek.y}
-              markerEnd="url(#omrezje-puscica)"
-            />
-          )}
-        </svg>
-
-        {opombe.map((opomba) => (
-          <KarticaOpombe
-            key={opomba.id}
-            opomba={opomba}
-            grafRef={grafRef}
-            urejanje={urejanjeOpombeId === opomba.id}
-            priZacetkuUrejanja={() => setUrejanjeOpombeId(opomba.id)}
-            priShranitvi={(besedilo) => {
-              priBesediluOpombe(opomba.id, besedilo);
-              setUrejanjeOpombeId(null);
+        <div
+          className={[
+            "omrezje-graf-okno",
+            povecava !== 1 && "premicno-platno",
+            premikamPlatno && "premikanje-platna",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          ref={oknoRef}
+          style={{ overflow: povecava > 1 ? "auto" : "hidden" }}
+          onPointerDown={zacniPremikPlatna}
+          onPointerMove={premakniPlatno}
+          onPointerUp={koncajPremikPlatna}
+          onPointerCancel={koncajPremikPlatna}
+        >
+          <div
+            className="omrezje-graf-velikost"
+            style={{
+              width: osnova.sirina * povecava + 2 * praznRob.x,
+              height: osnova.visina * povecava + 2 * praznRob.y,
             }}
-            priPreklicu={() => {
-              if (!opomba.besedilo) priBrisanjuOpombe(opomba.id);
-              setUrejanjeOpombeId(null);
-            }}
-            priBrisanju={() => priBrisanjuOpombe(opomba.id)}
-            priPremiku={(x, y) => priPremikuOpombe(opomba.id, x, y)}
-          />
-        ))}
-
-        {povezave.map((povezava) => {
-          const izVozlisca = najdiVozlisce(povezava.izVozliscaId);
-          const vVozlisce = najdiVozlisce(povezava.vVozlisceId);
-          if (!izVozlisca || !vVozlisce) return null;
-          const zacetek = rob(izVozlisca, sredisce(vVozlisce));
-          const konec = rob(vVozlisce, sredisce(izVozlisca));
-
-          return (
-            <OznakaPovezave
-              key={povezava.id}
-              oznaka={povezava.oznaka}
-              x={(zacetek.x + konec.x) / 2}
-              y={(zacetek.y + konec.y) / 2}
-              urejanje={urejanjeId === povezava.id}
-              priZacetkuUrejanja={() => setUrejanjeId(povezava.id)}
-              priShranitvi={(besedilo) => {
-                priOznaki(povezava.id, besedilo);
-                setUrejanjeId(null);
+          >
+            <div
+              className={[
+                "omrezje-graf omrezje-graf-plast",
+                povlek && "povlecenje",
+                !povlek && pripenjanje && "pripenjanje",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              ref={grafRef}
+              aria-label="Graf omrežja"
+              style={{
+                left: praznRob.x,
+                top: praznRob.y,
+                width: osnova.sirina || undefined,
+                height: osnova.visina || undefined,
+                transform: `scale(${povecava})`,
               }}
-              priPreklicu={() => setUrejanjeId(null)}
-              priBrisanju={() => priBrisanjuPovezave(povezava.id)}
-            />
-          );
-        })}
+            >
 
-        {vozlisca.map((vozlisce) => (
-          <VozlisceOmrezja
-            key={vozlisce.id}
-            vozlisce={vozlisce}
-            jeCilj={povlek?.ciljId === vozlisce.id}
-            priZacetkuPovezave={zacniPovezavo}
-            priKliku={pripenjanje ? () => pripniOpombo(vozlisce.id) : undefined}
-            priOdstranitvi={priOdstranitviVozlisca}
-            grafRef={grafRef}
-            priPremiku={pripenjanje || povlek ? undefined : priPremikuVozlisca}
-          />
-        ))}
+              {vozlisca.length === 0 && (
+                <p className="omrezje-prazno">
+                  Z iskanjem zgoraj dodajte podjetja in osebe v omrežje.
+                </p>
+              )}
+
+              <svg className="omrezje-povezave" aria-hidden="true">
+                <defs>
+                  <marker
+                    id="omrezje-puscica"
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth="9"
+                    markerHeight="9"
+                    markerUnits="userSpaceOnUse"
+                    orient="auto"
+                  >
+                    <path d="M1 1 L9 5 L1 9 Z" className="omrezje-puscica-glava" />
+                  </marker>
+                </defs>
+
+                {povezave.map((povezava) => {
+                  const izVozlisca = najdiVozlisce(povezava.izVozliscaId);
+                  const vVozlisce = najdiVozlisce(povezava.vVozlisceId);
+                  if (!izVozlisca || !vVozlisce) return null;
+
+                  const zacetek = rob(izVozlisca, sredisce(vVozlisce));
+                  const konec = rob(vVozlisce, sredisce(izVozlisca));
+
+                  return (
+                    <line
+                      key={povezava.id}
+                      x1={zacetek.x}
+                      y1={zacetek.y}
+                      x2={konec.x}
+                      y2={konec.y}
+                      markerEnd="url(#omrezje-puscica)"
+                    />
+                  );
+                })}
+
+                {opombe.map((opomba) => {
+                  const vozlisce = najdiVozlisce(opomba.vozlisceId);
+                  if (!vozlisce) return null;
+
+                  const sredinaOpombe = {
+                    x: (opomba.x / 100) * mere.sirina,
+                    y: (opomba.y / 100) * mere.visina,
+                  };
+                  const zacetek = rob(vozlisce, sredinaOpombe);
+
+                  return (
+                    <line
+                      className="omrezje-povezava-opomba"
+                      key={opomba.id}
+                      x1={zacetek.x}
+                      y1={zacetek.y}
+                      x2={sredinaOpombe.x}
+                      y2={sredinaOpombe.y}
+                    />
+                  );
+                })}
+
+                {povlek && vlecenoVozlisce && (
+                  <line
+                    className="omrezje-povezava-povlek"
+                    x1={rob(vlecenoVozlisce, povlek).x}
+                    y1={rob(vlecenoVozlisce, povlek).y}
+                    x2={povlek.x}
+                    y2={povlek.y}
+                    markerEnd="url(#omrezje-puscica)"
+                  />
+                )}
+              </svg>
+
+              {opombe.map((opomba) => (
+                <KarticaOpombe
+                  key={opomba.id}
+                  opomba={opomba}
+                  grafRef={grafRef}
+                  urejanje={urejanjeOpombeId === opomba.id}
+                  priZacetkuUrejanja={() => setUrejanjeOpombeId(opomba.id)}
+                  priShranitvi={(besedilo) => {
+                    priBesediluOpombe(opomba.id, besedilo);
+                    setUrejanjeOpombeId(null);
+                  }}
+                  priPreklicu={() => {
+                    if (!opomba.besedilo) priBrisanjuOpombe(opomba.id);
+                    setUrejanjeOpombeId(null);
+                  }}
+                  priBrisanju={() => priBrisanjuOpombe(opomba.id)}
+                  priPremiku={(x, y) => priPremikuOpombe(opomba.id, x, y)}
+                />
+              ))}
+
+              {povezave.map((povezava) => {
+                const izVozlisca = najdiVozlisce(povezava.izVozliscaId);
+                const vVozlisce = najdiVozlisce(povezava.vVozlisceId);
+                if (!izVozlisca || !vVozlisce) return null;
+                const zacetek = rob(izVozlisca, sredisce(vVozlisce));
+                const konec = rob(vVozlisce, sredisce(izVozlisca));
+
+                return (
+                  <OznakaPovezave
+                    key={povezava.id}
+                    oznaka={povezava.oznaka}
+                    x={(zacetek.x + konec.x) / 2}
+                    y={(zacetek.y + konec.y) / 2}
+                    urejanje={urejanjeId === povezava.id}
+                    priZacetkuUrejanja={() => setUrejanjeId(povezava.id)}
+                    priShranitvi={(besedilo) => {
+                      priOznaki(povezava.id, besedilo);
+                      setUrejanjeId(null);
+                    }}
+                    priPreklicu={() => setUrejanjeId(null)}
+                    priBrisanju={() => priBrisanjuPovezave(povezava.id)}
+                  />
+                );
+              })}
+
+              {vozlisca.map((vozlisce) => (
+                <VozlisceOmrezja
+                  key={vozlisce.id}
+                  vozlisce={vozlisce}
+                  jeCilj={povlek?.ciljId === vozlisce.id}
+                  priZacetkuPovezave={zacniPovezavo}
+                  priKliku={pripenjanje ? () => pripniOpombo(vozlisce.id) : undefined}
+                  priOdstranitvi={priOdstranitviVozlisca}
+                  grafRef={grafRef}
+                  priPremiku={pripenjanje || povlek ? undefined : priPremikuVozlisca}
+                  podrobnosti={podrobnosti[vozlisce.id]}
+                  priSliki={priSlikiVozlisca}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="omrezje-spodaj">
