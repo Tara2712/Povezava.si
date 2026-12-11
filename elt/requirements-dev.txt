@@ -1,0 +1,5 @@
+# Orodja za razvoj in teste
+-r requirements.txt
+pytest>=8,<9
+pytest-cov>=5,<7
+ruff>=0.6

@@ -1,0 +1,10 @@
+# Podatki in izpisi zajema
+*.csv
+diagnostika_*
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+.coverage
+coverage.xml

@@ -27,10 +27,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: etl/requirements.txt
 
       - name: Namesti odvisnosti
         run: |
-          pip install "psycopg[binary]" playwright
+          pip install -r etl/requirements.txt
           playwright install --with-deps chromium
 
       - name: Preveri povezavo z bazo
@@ -44,7 +46,7 @@ jobs:
       - name: Preveri dostop do AJPES
         run: |
           for poskus in 1 2 3; do
-            python backend/python/ajpes_delavci.py --diagnostika 5023912000 && exit 0
+            python etl/ajpes_delavci.py --diagnostika 5023912000 && exit 0
             sleep 60
           done
           echo "::error::AJPES ni dosegljiv, zajem se ne zažene."
@@ -59,7 +61,7 @@ jobs:
 
           koda=0
           timeout --signal=INT --kill-after=60s 320m \
-            python backend/python/ajpes_delavci.py "${argumenti[@]}" || koda=$?
+            python etl/ajpes_delavci.py "${argumenti[@]}" || koda=$?
 
           # 124/137 = potekel je čas; naslednji zagon nadaljuje
           if [ "$koda" -eq 124 ] || [ "$koda" -eq 137 ]; then

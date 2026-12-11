@@ -23,10 +23,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: etl/requirements.txt
 
       - name: Namesti odvisnosti
         run: |
-          pip install "psycopg[binary]" psycopg2-binary beautifulsoup4 playwright
+          pip install -r etl/requirements.txt
           playwright install --with-deps chromium
 
       - name: Preveri povezavo z bazo
@@ -38,13 +40,13 @@ jobs:
           psql "$SUPABASE_DB_URL" -c "SELECT 1"
 
       - name: "Bronze: šifrant Državnega zbora"
-        run: python backend/python/uvoz_poslanci_dz.py
+        run: python etl/uvoz_poslanci_dz.py
 
       - name: "Silver: osebe iz šifranta"
-        run: python backend/python/opsi_politiki.py
+        run: python etl/opsi_politiki.py
 
       - name: "Bronze: profili poslancev"
-        run: python backend/python/scraping_drzavi_zbor.py
+        run: python etl/scraping_drzavi_zbor.py
 
       - name: "Silver in gold: osvežitev"
         run: |
