@@ -6,10 +6,43 @@ import ProfilPostavitev from "../komponente/profil/ProfilPostavitev";
 import "../style/JavnaOmrezja.css";
 import { pridobiJavnaOmrezja } from "../storitve/javnaOmrezja";
 import type { JavnoOmrezje } from "../storitve/javnaOmrezja";
+import type { Vozlisce } from "../podatki/omrezje";
 import { pridobiOmrezje } from "../storitve/profil";
 import { izvoziOmrezjeVPdf } from "../storitve/izvozPdf";
 
 type Razvrstitev = "posodobljeno" | "najnovejsa" | "naslov" | "avtor";
+type VrstaFiltra = "vse" | "oseba" | "podjetje";
+
+const MOZNOSTI_VRSTE: { vrednost: VrstaFiltra; oznaka: string }[] = [
+  { vrednost: "vse", oznaka: "Vse" },
+  { vrednost: "oseba", oznaka: "Osebe" },
+  { vrednost: "podjetje", oznaka: "Podjetja" },
+];
+
+// Iskanje po imenu ne razlikuje velikih črk in strešic (cesnik najde Česnik)
+function normaliziraj(besedilo: string) {
+  return besedilo
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("sl")
+    .trim();
+}
+
+function jeZadetekVozlisca(vozlisce: Vozlisce, niz: string, vrsta: VrstaFiltra) {
+  return (
+    (vrsta === "vse" || vozlisce.vrsta === vrsta) && normaliziraj(vozlisce.ime).includes(niz)
+  );
+}
+
+// Id-ji vozlišč, ki ustrezajo imenu (za poudarek na ogledu); brez imena ni poudarka
+function poisciZadetke(omrezje: JavnoOmrezje, vozlisceNiz: string, vrsta: VrstaFiltra) {
+  const niz = normaliziraj(vozlisceNiz);
+  if (!niz) return [];
+
+  return omrezje.vozlisca
+    .filter((vozlisce) => jeZadetekVozlisca(vozlisce, niz, vrsta))
+    .map((vozlisce) => vozlisce.id);
+}
 
 function oblikujDatum(datum: string) {
   return new Date(datum).toLocaleDateString("sl-SI", {
@@ -35,15 +68,29 @@ function besedaPovezava(n: number) {
   return "povezav";
 }
 
-function filtrirajOmrezja(omrezja: JavnoOmrezje[], iskanje: string, razvrstitev: Razvrstitev) {
+function filtrirajOmrezja(
+  omrezja: JavnoOmrezje[],
+  iskanje: string,
+  vozlisceNiz: string,
+  vrsta: VrstaFiltra,
+  razvrstitev: Razvrstitev,
+) {
   const niz = iskanje.trim().toLocaleLowerCase("sl");
+  const nizVozlisca = normaliziraj(vozlisceNiz);
 
-  const rezultat = omrezja.filter(
-    (omrezje) =>
+  const rezultat = omrezja.filter((omrezje) => {
+    const ustrezaIskanju =
       !niz ||
       omrezje.naslov.toLocaleLowerCase("sl").includes(niz) ||
-      omrezje.avtorIme.toLocaleLowerCase("sl").includes(niz),
-  );
+      omrezje.avtorIme.toLocaleLowerCase("sl").includes(niz);
+
+    // Omrežje mora vsebovati vsaj eno vozlišče izbrane vrste, ki ustreza imenu
+    const ustrezaVozliscem =
+      (!nizVozlisca && vrsta === "vse") ||
+      omrezje.vozlisca.some((vozlisce) => jeZadetekVozlisca(vozlisce, nizVozlisca, vrsta));
+
+    return ustrezaIskanju && ustrezaVozliscem;
+  });
 
   const cas = (datum: string) => new Date(datum).getTime();
   return rezultat.sort((a, b) => {
@@ -66,14 +113,24 @@ function JavnaOmrezja() {
   const [omrezja, setOmrezja] = useState<JavnoOmrezje[] | null>(null);
   const [napaka, setNapaka] = useState(false);
   const [iskanje, setIskanje] = useState("");
+  const [vozlisceNiz, setVozlisceNiz] = useState("");
+  const [vrstaVozlisca, setVrstaVozlisca] = useState<VrstaFiltra>("vse");
   const [razvrstitev, setRazvrstitev] = useState<Razvrstitev>("posodobljeno");
   const [izvazamId, setIzvazamId] = useState<string | null>(null);
   const [napakaIzvozaId, setNapakaIzvozaId] = useState<string | null>(null);
 
   const prikazana = useMemo(
-    () => (omrezja ? filtrirajOmrezja(omrezja, iskanje, razvrstitev) : []),
-    [omrezja, iskanje, razvrstitev],
+    () =>
+      omrezja ? filtrirajOmrezja(omrezja, iskanje, vozlisceNiz, vrstaVozlisca, razvrstitev) : [],
+    [omrezja, iskanje, vozlisceNiz, vrstaVozlisca, razvrstitev],
   );
+  const filtriAktivni = iskanje.trim() !== "" || vozlisceNiz.trim() !== "" || vrstaVozlisca !== "vse";
+
+  function ponastaviFiltre() {
+    setIskanje("");
+    setVozlisceNiz("");
+    setVrstaVozlisca("vse");
+  }
 
   useEffect(() => {
     let preklicano = false;
@@ -120,7 +177,7 @@ function JavnaOmrezja() {
           <h2>Vsa javna omrežja</h2>
           {omrezja && omrezja.length > 0 && (
             <span className="profil-stevec">
-              {iskanje.trim() ? `${prikazana.length} / ${omrezja.length}` : omrezja.length}
+              {filtriAktivni ? `${prikazana.length} / ${omrezja.length}` : omrezja.length}
             </span>
           )}
         </div>
@@ -158,6 +215,33 @@ function JavnaOmrezja() {
               />
             </label>
 
+            <label className="profil-filter-iskanje">
+              <span className="sr-only">Išči po osebah in podjetjih v omrežju</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <input
+                type="search"
+                placeholder="Vsebuje osebo ali podjetje"
+                value={vozlisceNiz}
+                onChange={(e) => setVozlisceNiz(e.target.value)}
+              />
+            </label>
+
+            <div className="profil-filter-vidnost" role="group" aria-label="Vrsta vozlišča">
+              {MOZNOSTI_VRSTE.map((moznost) => (
+                <button
+                  key={moznost.vrednost}
+                  type="button"
+                  aria-pressed={vrstaVozlisca === moznost.vrednost}
+                  onClick={() => setVrstaVozlisca(moznost.vrednost)}
+                >
+                  {moznost.oznaka}
+                </button>
+              ))}
+            </div>
+
             <label className="profil-filter-izbira">
               <span>Razvrsti</span>
               <select
@@ -175,9 +259,9 @@ function JavnaOmrezja() {
 
         {omrezja && omrezja.length > 0 && prikazana.length === 0 && (
           <div className="profil-prazno">
-            <p>Nobeno omrežje ne ustreza iskanju.</p>
-            <button className="profil-ponastavi" type="button" onClick={() => setIskanje("")}>
-              Počisti iskanje
+            <p>Nobeno omrežje ne ustreza izbranim filtrom.</p>
+            <button className="profil-ponastavi" type="button" onClick={ponastaviFiltre}>
+              Počisti filtre
             </button>
           </div>
         )}
@@ -185,8 +269,10 @@ function JavnaOmrezja() {
         {prikazana.length > 0 && (
           <ul className="profil-omrezja javna-omrezja">
             {prikazana.map((omrezje) => {
-              const jeOdprto = odprta.has(omrezje.id);
+              const zadetki = poisciZadetke(omrezje, vozlisceNiz, vrstaVozlisca);
+              const jeOdprto = odprta.has(omrezje.id) || zadetki.length > 0;
               const idGrafa = `graf-${omrezje.id}`;
+              const jeAvtor = omrezje.avtorId === uporabnik?.uid;
 
               return (
                 <li key={omrezje.id}>
@@ -211,18 +297,16 @@ function JavnaOmrezja() {
                         Izvoz ni uspel
                       </span>
                     )}
-                    {omrezje.avtorId === uporabnik?.uid && (
-                      <span className="profil-oznaka javno">Vaše omrežje</span>
-                    )}
-                    {omrezje.avtorId === uporabnik?.uid && (
+                    {jeAvtor && <span className="profil-oznaka javno">Vaše omrežje</span>}
+                    {uporabnik && (
                       <Link
-                        className="profil-izvoz profil-uredi"
+                        className="javna-omrezje-odpri"
                         to={`/omrezje/${omrezje.id}`}
-                        aria-label={`Uredi omrežje ${omrezje.naslov}`}
+                        aria-label={`${jeAvtor ? "Uredi" : "Odpri"} omrežje ${omrezje.naslov}`}
                       >
-                        Uredi
+                        {jeAvtor ? "Uredi" : "Odpri"}
                         <svg viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" />
+                          <path d="M5 12h14M13 6l6 6-6 6" />
                         </svg>
                       </Link>
                     )}
@@ -258,6 +342,7 @@ function JavnaOmrezja() {
                         vozlisca={omrezje.vozlisca}
                         povezave={omrezje.povezave}
                         opombe={omrezje.opombe}
+                        poudarjena={zadetki}
                       />
                     </div>
                   )}
