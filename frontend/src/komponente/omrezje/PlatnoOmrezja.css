@@ -63,6 +63,95 @@
     var(--cream);
 }
 
+.omrezje-graf-ovoj {
+  position: relative;
+  flex: 1;
+  min-height: 400px;
+}
+
+.omrezje-graf-okno {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: auto;
+  background: var(--cream);
+}
+
+.omrezje-graf-velikost {
+  position: relative;
+  flex: none;
+  margin: auto;
+}
+
+.omrezje-graf.omrezje-graf-plast {
+  position: absolute;
+  top: 0;
+  left: 0;
+  flex: none;
+  min-height: 0;
+  transform-origin: 0 0;
+}
+
+.omrezje-graf-okno.premicno-platno {
+  cursor: grab;
+}
+
+.omrezje-graf-okno.premikanje-platna,
+.omrezje-graf-okno.premikanje-platna * {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.omrezje-povecava {
+  position: absolute;
+  z-index: 5;
+  right: 22px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: var(--white);
+  box-shadow: 0 8px 24px rgba(35, 71, 53, 0.12);
+}
+
+.omrezje-povecava button {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.omrezje-povecava .omrezje-povecava-odstotek {
+  min-width: 58px;
+  border-inline: 1px solid var(--line);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.omrezje-povecava button:hover:not(:disabled) {
+  color: var(--green);
+  background: var(--green-light);
+}
+
+.omrezje-povecava button:disabled {
+  color: var(--muted);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.omrezje-povecava button:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
+
 .omrezje-prazno {
   position: absolute;
   top: 50%;
@@ -126,6 +215,18 @@
   background: rgba(255, 255, 255, 0.94);
   box-shadow: 0 8px 25px rgba(35, 71, 53, 0.07);
   transform: translate(-50%, -50%);
+}
+
+.omrezje-vozlisce.premicno {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.omrezje-vozlisce.vlecenje {
+  z-index: 4;
+  cursor: grabbing;
+  box-shadow: 0 14px 34px rgba(35, 71, 53, 0.16);
 }
 
 .omrezje-vozlisce-cilj {
@@ -248,6 +349,59 @@
   background: var(--green-light);
 }
 
+/* Podatki pod imenom: kraj, matična, ustanovitelj, vloga */
+.omrezje-vozlisce small.omrezje-vozlisce-podatek {
+  max-width: 200px;
+  overflow: hidden;
+  color: var(--ink);
+  opacity: 0.75;
+  text-overflow: ellipsis;
+}
+
+.omrezje-vozlisce-ikona:has(.omrezje-vozlisce-slika) {
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.omrezje-vozlisce-slika {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.omrezje-vozlisce-slika-gumbi {
+  display: flex;
+  gap: 8px;
+  margin-top: 5px;
+}
+
+.omrezje-vozlisce-slika-gumbi button {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  color: var(--green);
+  background: var(--white);
+  font: inherit;
+  font-size: 9px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.omrezje-vozlisce-slika-gumbi button:hover:not(:disabled) {
+  border-color: var(--green);
+}
+
+.omrezje-vozlisce-slika-gumbi button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.omrezje-vozlisce small.omrezje-vozlisce-napaka {
+  max-width: 200px;
+  color: #b3261e;
+  white-space: normal;
+}
+
 .omrezje-spodaj {
   display: grid;
   grid-template-columns: minmax(200px, 1fr) minmax(260px, 1.4fr);
@@ -312,13 +466,15 @@
 }
 
 @media (max-width: 950px) {
-  .omrezje-graf {
+  .omrezje-graf,
+  .omrezje-graf-ovoj {
     min-height: 360px;
   }
 }
 
 @media (max-width: 700px) {
-  .omrezje-graf {
+  .omrezje-graf,
+  .omrezje-graf-ovoj {
     min-height: 340px;
   }
 
@@ -339,6 +495,10 @@
 
   .omrezje-vozlisce small {
     font-size: 8px;
+  }
+
+  .omrezje-vozlisce small.omrezje-vozlisce-podatek {
+    max-width: 110px;
   }
 }
 .omrezje-graf.pripenjanje .omrezje-vozlisce {
@@ -369,4 +529,48 @@
   font-size: 12px;
   font-weight: 650;
   transform: translateX(-50%);
+}
+
+.omrezje-vozlisce.barva-rdeca,
+.omrezje-opomba.barva-rdeca {
+  border-color: #e5a29a;
+  background: #fde4e1;
+}
+
+.omrezje-vozlisce.barva-rumena,
+.omrezje-opomba.barva-rumena {
+  border-color: #e6cf7a;
+  background: #fdf3cf;
+}
+
+.omrezje-vozlisce.barva-zelena,
+.omrezje-opomba.barva-zelena {
+  border-color: #9fcf93;
+  background: #e1f3dc;
+}
+
+.omrezje-vozlisce.barva-modra,
+.omrezje-opomba.barva-modra {
+  border-color: #9cbbea;
+  background: #dfeafc;
+}
+
+.omrezje-graf .zbledelo {
+  opacity: 0.15;
+}
+
+.omrezje-vozlisce,
+.omrezje-opomba,
+.omrezje-oznaka,
+.omrezje-povezave line {
+  transition: opacity 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .omrezje-vozlisce,
+  .omrezje-opomba,
+  .omrezje-oznaka,
+  .omrezje-povezave line {
+    transition: none;
+  }
 }

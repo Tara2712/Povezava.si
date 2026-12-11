@@ -1,11 +1,13 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import StranskaVrstica from "../komponente/omrezje/StranskaVrstica";
 import GlavaOmrezja from "../komponente/omrezje/GlavaOmrezja";
 import type { StanjeShranjevanja } from "../komponente/omrezje/GlavaOmrezja";
 import OrodnaVrstica from "../komponente/omrezje/OrodnaVrstica";
 import PlatnoOmrezja from "../komponente/omrezje/PlatnoOmrezja";
+import ZgodovinaOmrezja from "../komponente/omrezje/ZgodovinaOmrezja";
 import { PRIVZETI_NASLOV_OMREZJA } from "../podatki/omrezje";
 import type {
+  BarvaElementa,
   OpombaOmrezja,
   PodatkiOmrezja,
   PovezavaOmrezja,
@@ -13,6 +15,8 @@ import type {
 } from "../podatki/omrezje";
 import { shraniOmrezje } from "../storitve/omrezje";
 import { izvoziOmrezjeVPdf } from "../storitve/izvozPdf";
+import type { VsebinaRazlicice } from "../storitve/razliciceOmrezja";
+import { naloziSlikoOsebe } from "../storitve/slikeOseb";
 import type { RezultatIskanja } from "../storitve/omrezje";
 import "../style/Omrezje.css";
 
@@ -72,21 +76,31 @@ function Omrezje({ zacetno }: OmrezjeProps) {
   const [povezave, setPovezave] = useState<PovezavaOmrezja[]>(zacetno?.podatki.povezave ?? []);
   const [opombe, setOpombe] = useState<OpombaOmrezja[]>(zacetno?.podatki.opombe ?? []);
   const [pripenjanje, setPripenjanje] = useState(false);
-  const [naslov, setNaslov] = useState(zacetno?.podatki.naslov ?? PRIVZETI_NASLOV_OMREZJA);
+  const [naslov, setNaslov] = useState(zacetno?.podatki.naslov ?? "");
+  const naslovRef = useRef<HTMLInputElement>(null);
   const [jeJavno, setJeJavno] = useState(zacetno?.podatki.javno ?? false);
   const [zapiski, setZapiski] = useState(zacetno?.podatki.zapiski ?? "");
   const [omrezjeId, setOmrezjeId] = useState<string | null>(zacetno?.id ?? null);
   const [stanje, setStanje] = useState<StanjeShranjevanja>("mirovanje");
   const [sporocilo, setSporocilo] = useState("");
+  const [zgodovinaOdprta, setZgodovinaOdprta] = useState(false);
 
   async function shrani() {
+    const ocisceniNaslov = naslov.trim();
+    if (!ocisceniNaslov || ocisceniNaslov === PRIVZETI_NASLOV_OMREZJA) {
+      setStanje("napaka");
+      setSporocilo("Pred shranjevanjem vpišite naslov omrežja.");
+      naslovRef.current?.focus();
+      return;
+    }
+
     setStanje("shranjujem");
     setSporocilo("");
 
     try {
       const id = await shraniOmrezje(
         {
-          naslov: naslov.trim() || PRIVZETI_NASLOV_OMREZJA,
+          naslov: ocisceniNaslov,
           javno: jeJavno,
           zapiski,
           vozlisca,
@@ -104,6 +118,21 @@ function Omrezje({ zacetno }: OmrezjeProps) {
       setStanje("napaka");
       setSporocilo(besediloNapakeShranjevanja(n));
     }
+  }
+
+  async function obnoviRazlicico(vsebina: VsebinaRazlicice) {
+    if (!omrezjeId) return;
+
+    await shraniOmrezje({ ...vsebina, javno: jeJavno }, omrezjeId);
+
+    setNaslov(vsebina.naslov);
+    setZapiski(vsebina.zapiski);
+    setVozlisca(vsebina.vozlisca);
+    setPovezave(vsebina.povezave);
+    setOpombe(vsebina.opombe);
+    setPripenjanje(false);
+    setStanje("shranjeno");
+    setSporocilo(`Različica obnovljena ob ${new Date().toLocaleTimeString("sl-SI")}`);
   }
 
   const dodajPovezavo = useCallback(
@@ -171,6 +200,41 @@ function Omrezje({ zacetno }: OmrezjeProps) {
     setOpombe((prejsnje) => prejsnje.map((o) => (o.id === opombaId ? { ...o, x, y } : o)));
   }
 
+  function premakniVozlisce(vozlisceId: string, x: number, y: number) {
+    const staro = vozlisca.find((v) => v.id === vozlisceId);
+    if (!staro) return;
+
+    const dx = x - staro.x;
+    const dy = y - staro.y;
+    const omeji = (vrednost: number) => Math.min(Math.max(vrednost, 6), 94);
+
+    setVozlisca((prejsnja) => prejsnja.map((v) => (v.id === vozlisceId ? { ...v, x, y } : v)));
+    setOpombe((prejsnje) =>
+      prejsnje.map((o) =>
+        o.vozlisceId === vozlisceId ? { ...o, x: omeji(o.x + dx), y: omeji(o.y + dy) } : o,
+      ),
+    );
+  }
+
+  async function nastaviSlikoVozlisca(vozlisceId: string, datoteka: File | null) {
+    const slika = datoteka ? await naloziSlikoOsebe(datoteka) : undefined;
+    setVozlisca((prejsnja) =>
+      prejsnja.map((v) => (v.id === vozlisceId ? { ...v, slika } : v)),
+    );
+  }
+
+  function nastaviBarvo(
+    vrsta: "vozlisce" | "opomba",
+    id: string,
+    barva: BarvaElementa | undefined,
+  ) {
+    if (vrsta === "vozlisce") {
+      setVozlisca((prejsnja) => prejsnja.map((v) => (v.id === id ? { ...v, barva } : v)));
+    } else {
+      setOpombe((prejsnje) => prejsnje.map((o) => (o.id === id ? { ...o, barva } : o)));
+    }
+  }
+
   function izbrisiOpombo(opombaId: string) {
     setOpombe((prejsnje) => prejsnje.filter((o) => o.id !== opombaId));
   }
@@ -207,7 +271,14 @@ function Omrezje({ zacetno }: OmrezjeProps) {
       <div className="omrezje-vsebina">
         <GlavaOmrezja
           naslov={naslov}
-          priSpremembiNaslova={setNaslov}
+          naslovRef={naslovRef}
+          priSpremembiNaslova={(novNaslov) => {
+            setNaslov(novNaslov);
+            if (stanje === "napaka" && novNaslov.trim()) {
+              setStanje("mirovanje");
+              setSporocilo("");
+            }
+          }}
           priShranjevanju={shrani}
           priIzvozu={() =>
             izvoziOmrezjeVPdf({
@@ -219,6 +290,7 @@ function Omrezje({ zacetno }: OmrezjeProps) {
               opombe,
             })
           }
+          priZgodovini={omrezjeId ? () => setZgodovinaOdprta(true) : undefined}
           stanje={stanje}
           sporocilo={sporocilo}
         />
@@ -246,8 +318,19 @@ function Omrezje({ zacetno }: OmrezjeProps) {
           priOznaki={nastaviOznako}
           priBrisanjuPovezave={izbrisiPovezavo}
           priOdstranitviVozlisca={odstraniVozlisce}
+          priPremikuVozlisca={premakniVozlisce}
+          priSlikiVozlisca={nastaviSlikoVozlisca}
+          priBarvi={nastaviBarvo}
         />
       </div>
+
+      {zgodovinaOdprta && omrezjeId && (
+        <ZgodovinaOmrezja
+          omrezjeId={omrezjeId}
+          priObnovi={obnoviRazlicico}
+          priZapiranju={() => setZgodovinaOdprta(false)}
+        />
+      )}
     </main>
   );
 }

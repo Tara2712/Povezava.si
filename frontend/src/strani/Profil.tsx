@@ -126,7 +126,7 @@ function Profil() {
   if (!uporabnik) return null;
 
   return (
-    <ProfilPostavitev naslov="Moj profil">
+    <ProfilPostavitev naslov="Moj profil" siroko>
       <section className="profil-kartica profil-povzetek">
         <Avatar uporabnik={uporabnik} velikost={88} />
 
@@ -252,6 +252,16 @@ function Profil() {
                   <span className={omrezje.javno ? "profil-oznaka javno" : "profil-oznaka"}>
                     {omrezje.javno ? "Javno" : "Zasebno"}
                   </span>
+                  <Link
+                    className="profil-izvoz profil-uredi"
+                    to={`/omrezje/${omrezje.id}`}
+                    aria-label={`Uredi omrežje ${omrezje.naslov}`}
+                  >
+                    Uredi
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" />
+                    </svg>
+                  </Link>
                   <button
                     className="profil-izvoz"
                     type="button"

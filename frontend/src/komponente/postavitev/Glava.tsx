@@ -33,7 +33,7 @@ function Glava() {
           (uporabnik ? (
             <UporabniskiMeni />
           ) : (
-            <PovezavaVAplikacijo className="header-cta">
+            <PovezavaVAplikacijo className="header-cta" gostPot="/javna-omrezja">
               Raziščite povezave <span>↗</span>
             </PovezavaVAplikacijo>
           ))}

@@ -38,11 +38,11 @@ function Junak() {
     };
 
     ovoj.classList.add("balon-aktiven");
-    ovoj.addEventListener("pointermove", priPremiku);
+    window.addEventListener("pointermove", priPremiku);
     okvirId = requestAnimationFrame(premakni);
 
     return () => {
-      ovoj.removeEventListener("pointermove", priPremiku);
+      window.removeEventListener("pointermove", priPremiku);
       ovoj.classList.remove("balon-aktiven");
       cancelAnimationFrame(okvirId);
     };
@@ -51,7 +51,6 @@ function Junak() {
   return (
     <section className="hero-ovoj temno" id="home" ref={razdelek}>
       <div className="hero-balon" ref={balon} aria-hidden="true" />
-      <div className="hero-mreza" aria-hidden="true" />
 
       <div className="hero section-container">
         <div className="hero-content">

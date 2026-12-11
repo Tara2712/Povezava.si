@@ -2,6 +2,10 @@
   max-width: 980px;
 }
 
+.profil-vsebina-siroka {
+  max-width: none;
+}
+
 .profil-glava {
   display: flex;
   align-items: flex-start;
@@ -565,6 +569,10 @@
   transition:
     border-color 0.2s,
     color 0.2s;
+}
+
+.profil-uredi {
+  text-decoration: none;
 }
 
 .profil-izvoz svg {
