@@ -30,7 +30,6 @@ function StranskaVrstica() {
 
       {jeGost && (
         <div className="omrezje-stranska-gost">
-          <p>Prijavite se, da ustvarite svoja omrežja.</p>
           <Link className="omrezje-stranska-prijava" to="/prijava" state={povratek}>
             Prijava
           </Link>
