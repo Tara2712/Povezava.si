@@ -57,11 +57,7 @@ function App() {
       />
       <Route
         path="/javna-omrezja"
-        element={
-          <ZascitenaPot>
-            <JavnaOmrezja />
-          </ZascitenaPot>
-        }
+        element={<JavnaOmrezja />}
       />
     </Routes>
   );

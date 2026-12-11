@@ -2,6 +2,9 @@ import { useId, useLayoutEffect, useRef, useState } from "react";
 import IkonaOseba from "../vizualizacije/IkonaOseba";
 import IkonaPodjetje from "../vizualizacije/IkonaPodjetje";
 import type { OpombaOmrezja, PovezavaOmrezja, Vozlisce } from "../../podatki/omrezje";
+import { usePodrobnostiVozlisc } from "../../storitve/podrobnostiVozlisc";
+import PovecavaSlike from "./PovecavaSlike";
+import { razredBarve } from "./filterElementov";
 import "./PlatnoOmrezja.css";
 import "./KarticaOpombe.css";
 import "./OznakaPovezave.css";
@@ -51,11 +54,11 @@ function OgledOmrezja({ vozlisca, povezave, opombe, poudarjena = [] }: OgledOmre
   const oznakaPuscice = `ogled-puscica-${useId().replace(/:/g, "")}`;
 
   const veljavna = vozlisca.filter(jeVeljavno);
+  const podrobnosti = usePodrobnostiVozlisc(veljavna);
+  const [povecana, setPovecana] = useState<Vozlisce | null>(null);
   const poId = new Map(veljavna.map((vozlisce) => [vozlisce.id, vozlisce]));
   const raztezanost =
-    sirinaOkvira > 0
-      ? Math.min(1, Math.max(NAJMANJSA_RAZTEZNOST, sirinaOkvira / SIRINA))
-      : 1;
+    sirinaOkvira > 0 ? Math.max(NAJMANJSA_RAZTEZNOST, sirinaOkvira / SIRINA) : 1;
 
   useLayoutEffect(() => {
     const okvir = okvirRef.current;
@@ -182,7 +185,7 @@ function OgledOmrezja({ vozlisca, povezave, opombe, poudarjena = [] }: OgledOmre
             return (
               <div
                 key={opomba.id}
-                className="omrezje-opomba"
+                className={`omrezje-opomba${razredBarve(opomba.barva)}`}
                 style={{ left: `${opomba.x}%`, top: `${opomba.y}%` }}
               >
                 <div className="omrezje-opomba-glava">
@@ -221,23 +224,49 @@ function OgledOmrezja({ vozlisca, povezave, opombe, poudarjena = [] }: OgledOmre
                 className={
                   "omrezje-vozlisce" +
                   (vozlisce.izvor === "uporabnik" ? " omrezje-vozlisce-dodano" : "") +
-                  (poudarjena.includes(vozlisce.id) ? " omrezje-vozlisce-zadetek" : "")
+                  (poudarjena.includes(vozlisce.id) ? " omrezje-vozlisce-zadetek" : "") +
+                  razredBarve(vozlisce.barva)
                 }
                 data-vozlisce-id={vozlisce.id}
+                title={podrobnosti[vozlisce.id]?.namig ?? vozlisce.ime}
                 style={{ left: `${vozlisce.x}%`, top: `${vozlisce.y}%` }}
               >
                 <span className="omrezje-vozlisce-ikona">
-                  {jeOseba ? <IkonaOseba velikost={16} /> : <IkonaPodjetje velikost={16} />}
+                  {jeOseba && vozlisce.slika ? (
+                    <img
+                      className="omrezje-vozlisce-slika"
+                      src={vozlisce.slika}
+                      alt={`Povečaj sliko: ${vozlisce.ime}`}
+                      onClick={() => setPovecana(vozlisce)}
+                    />
+                  ) : jeOseba ? (
+                    <IkonaOseba velikost={16} />
+                  ) : (
+                    <IkonaPodjetje velikost={16} />
+                  )}
                 </span>
                 <div>
-                  <strong title={vozlisce.ime}>{vozlisce.ime}</strong>
+                  <strong>{vozlisce.ime}</strong>
                   <small>{jeOseba ? "Oseba" : "Podjetje"}</small>
+                  {podrobnosti[vozlisce.id]?.vrstice.map((vrstica) => (
+                    <small className="omrezje-vozlisce-podatek" key={vrstica}>
+                      {vrstica}
+                    </small>
+                  ))}
                 </div>
               </div>
             );
           })}
         </div>
       </div>
+
+      {povecana?.slika && (
+        <PovecavaSlike
+          slika={povecana.slika}
+          ime={povecana.ime}
+          priZapiranju={() => setPovecana(null)}
+        />
+      )}
     </div>
   );
 }

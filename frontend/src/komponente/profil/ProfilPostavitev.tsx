@@ -8,15 +8,16 @@ import "./Profil.css";
 interface ProfilPostavitevProps {
   naslov: string;
   nazaj?: { pot: string; oznaka: string };
+  siroko?: boolean;
   children: ReactNode;
 }
 
-function ProfilPostavitev({ naslov, nazaj, children }: ProfilPostavitevProps) {
+function ProfilPostavitev({ naslov, nazaj, siroko = false, children }: ProfilPostavitevProps) {
   return (
     <main className="omrezje">
       <StranskaVrstica />
 
-      <div className="omrezje-vsebina profil-vsebina">
+      <div className={`omrezje-vsebina profil-vsebina${siroko ? " profil-vsebina-siroka" : ""}`}>
         <header className="profil-glava">
           <div>
             <h1>{naslov}</h1>

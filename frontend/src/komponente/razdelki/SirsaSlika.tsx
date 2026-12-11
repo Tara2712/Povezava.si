@@ -127,7 +127,7 @@ function SirsaSlika() {
               ))}
             </ol>
 
-            <PovezavaVAplikacijo className="text-link">
+            <PovezavaVAplikacijo className="text-link" gostPot="/javna-omrezja">
               Preizkusite platformo <span>↗</span>
             </PovezavaVAplikacijo>
           </div>

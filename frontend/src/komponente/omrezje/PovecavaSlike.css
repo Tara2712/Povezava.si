@@ -1,0 +1,80 @@
+.povecava-slike {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(23, 35, 31, 0.7);
+  cursor: zoom-out;
+  animation: povecava-slike-vstop 0.2s ease-out;
+}
+
+.povecava-slike figure {
+  position: relative;
+  max-width: min(720px, 100%);
+  margin: 0;
+  padding: 12px 12px 14px;
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: 0 30px 80px rgba(10, 25, 18, 0.35);
+  cursor: default;
+}
+
+.povecava-slike img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 140px);
+  border-radius: var(--radius-sm);
+  object-fit: contain;
+}
+
+.povecava-slike figcaption {
+  margin-top: 10px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  text-align: center;
+}
+
+.povecava-slike-zapri {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--white);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.povecava-slike-zapri:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.povecava-slike-zapri:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+/* Slika v vozlišču nakazuje, da se jo da povečati */
+.omrezje-vozlisce-slika {
+  cursor: zoom-in;
+}
+
+@keyframes povecava-slike-vstop {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .povecava-slike {
+    animation: none;
+  }
+}

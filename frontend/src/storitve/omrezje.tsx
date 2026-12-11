@@ -59,6 +59,7 @@ interface PodjetnikVrstica {
 }
 
 const NAJVEC_REZULTATOV = 8;
+const STEVK_MATICNE = 10;
 
 function pocistiNiz(niz: string): string {
   return niz.replace(/[%_\\,()"]/g, " ").trim();
@@ -68,18 +69,23 @@ async function isciPodjetjaIzBaze(niz: string): Promise<RezultatIskanja[]> {
   const iskalniNiz = pocistiNiz(niz);
   if (!iskalniNiz) return [];
 
-  let poizvedba = pridobiSupabase()
+  const poizvedba = pridobiSupabase()
     .schema("gold")
     .from("podjetja")
     .select("maticna_stevilka, popolno_ime, naselje");
 
-  poizvedba = /^\d+$/.test(iskalniNiz)
-    ? poizvedba.eq("maticna_stevilka", Number(iskalniNiz))
-    : poizvedba.ilike("popolno_ime", `%${iskalniNiz}%`);
+  const stevke = iskalniNiz.replace(/\s/g, "");
+  const jeMaticna = /^\d+$/.test(stevke);
+  if (jeMaticna && stevke.length > STEVK_MATICNE) return [];
 
-  const { data, error } = await poizvedba
-    .order("popolno_ime")
-    .limit(NAJVEC_REZULTATOV);
+  const faktor = jeMaticna ? 10 ** (STEVK_MATICNE - stevke.length) : 1;
+  const { data, error } = await (jeMaticna
+    ? poizvedba
+        .gte("maticna_stevilka", Number(stevke) * faktor)
+        .lt("maticna_stevilka", (Number(stevke) + 1) * faktor)
+        .order("maticna_stevilka")
+    : poizvedba.ilike("popolno_ime", `%${iskalniNiz}%`).order("popolno_ime")
+  ).limit(NAJVEC_REZULTATOV);
 
   if (error) throw error;
 

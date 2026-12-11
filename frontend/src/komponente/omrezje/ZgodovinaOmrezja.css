@@ -1,0 +1,101 @@
+.dodaj-osebo.zgodovina {
+  width: min(1100px, 100%);
+}
+
+.zgodovina-sporocilo {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.zgodovina-sporocilo.napaka {
+  color: #b3261e;
+}
+
+.zgodovina-vsebina {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.zgodovina-seznam {
+  display: grid;
+  gap: 6px;
+  max-height: 420px;
+  margin: 0;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.zgodovina-seznam button {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: var(--white);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+
+.zgodovina-seznam button:hover {
+  border-color: var(--green);
+}
+
+.zgodovina-seznam button[aria-pressed="true"] {
+  border-color: var(--green);
+  background: var(--cream);
+}
+
+.zgodovina-seznam button:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.zgodovina-seznam strong {
+  padding-right: 70px;
+  font-size: 13px;
+}
+
+.zgodovina-seznam small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zgodovina-trenutna {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  padding: 2px 8px;
+  border-radius: var(--pill);
+  color: var(--green);
+  background: var(--green-light);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.zgodovina-predogled {
+  min-width: 0;
+}
+
+@media (max-width: 800px) {
+  .zgodovina-vsebina {
+    grid-template-columns: 1fr;
+  }
+
+  .zgodovina-seznam {
+    max-height: 200px;
+  }
+}

@@ -1,5 +1,8 @@
 .hero-ovoj {
+  --visina-glave: 85px; /* 84px glava + 1px spodnji rob */
   position: relative;
+  margin-top: calc(-1 * var(--visina-glave));
+  padding-top: var(--visina-glave);
   overflow: hidden;
   isolation: isolate;
 }
@@ -28,20 +31,6 @@
 
 .hero-ovoj.balon-aktiven .hero-balon {
   opacity: 1;
-}
-
-/* Rahla mreža v ozadju */
-.hero-mreza {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background-image:
-    linear-gradient(var(--dark-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--dark-line) 1px, transparent 1px);
-  background-size: 72px 72px;
-  mask-image: radial-gradient(ellipse at 60% 40%, black 10%, transparent 70%);
-  -webkit-mask-image: radial-gradient(ellipse at 60% 40%, black 10%, transparent 70%);
-  opacity: 0.5;
 }
 
 .hero {
@@ -163,6 +152,10 @@
 }
 
 @media (max-width: 700px) {
+  .hero-ovoj {
+    --visina-glave: 73px;
+  }
+
   .hero {
     min-height: 0;
     grid-template-columns: 1fr;
