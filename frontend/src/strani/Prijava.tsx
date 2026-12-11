@@ -3,9 +3,11 @@ import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { prijava, prijavaZGooglom, besediloNapake } from "../storitve/avtentikacija";
 import AvtentikacijaPostavitev from "../komponente/avtentikacija/AvtentikacijaPostavitev";
+import { usePovratnaPot } from "../hooks/usePovratnaPot";
 
 function Prijava() {
   const navigiraj = useNavigate();
+  const povratnaPot = usePovratnaPot();
   const [eposta, setEposta] = useState("");
   const [geslo, setGeslo] = useState("");
   const [napaka, setNapaka] = useState("");
@@ -18,7 +20,7 @@ function Prijava() {
 
     try {
       await prijava(eposta, geslo);
-      navigiraj("/");
+      navigiraj(povratnaPot, { replace: true });
     } catch (n) {
       setNapaka(besediloNapake(n));
     } finally {
@@ -32,7 +34,7 @@ function Prijava() {
 
     try {
       await prijavaZGooglom();
-      navigiraj("/");
+      navigiraj(povratnaPot, { replace: true });
     } catch (n) {
       setNapaka(besediloNapake(n));
     } finally {
@@ -94,7 +96,7 @@ function Prijava() {
         </button>
 
         <p className="avtentikacija-povezava">
-          Nimate računa? <Link to="/registracija">Registrirajte se</Link>
+          Nimate računa? <Link to="/registracija" state={{ od: povratnaPot }}>Registrirajte se</Link>
         </p>
       </div>
     </AvtentikacijaPostavitev>

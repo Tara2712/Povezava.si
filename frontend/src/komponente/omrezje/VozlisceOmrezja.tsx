@@ -1,8 +1,9 @@
 import { useRef, useState } from "react";
-import type { ChangeEvent, PointerEvent, RefObject } from "react";
+import type { ChangeEvent, MouseEvent, PointerEvent, RefObject } from "react";
 import IkonaOseba from "../vizualizacije/IkonaOseba";
 import IkonaPodjetje from "../vizualizacije/IkonaPodjetje";
 import PovecavaSlike from "./PovecavaSlike";
+import { razredBarve } from "./filterElementov";
 import type { Vozlisce } from "../../podatki/omrezje";
 import type { PodrobnostiVozlisca } from "../../storitve/podrobnostiVozlisc";
 
@@ -16,6 +17,8 @@ interface VozlisceOmrezjaProps {
   priPremiku?: (id: string, x: number, y: number) => void;
   podrobnosti?: PodrobnostiVozlisca;
   priSliki?: (id: string, datoteka: File | null) => Promise<void>;
+  zbledelo?: boolean;
+  priDesnemKliku?: (dogodek: MouseEvent<HTMLDivElement>, id: string) => void;
 }
 
 function VozlisceOmrezja({
@@ -28,6 +31,8 @@ function VozlisceOmrezja({
   priPremiku,
   podrobnosti,
   priSliki,
+  zbledelo = false,
+  priDesnemKliku,
 }: VozlisceOmrezjaProps) {
   const [jeVlecenje, setJeVlecenje] = useState(false);
   const [nalagamSliko, setNalagamSliko] = useState(false);
@@ -43,6 +48,8 @@ function VozlisceOmrezja({
   if (jeCilj) razred += " omrezje-vozlisce-cilj";
   if (priPremiku) razred += " premicno";
   if (jeVlecenje) razred += " vlecenje";
+  if (zbledelo) razred += " zbledelo";
+  razred += razredBarve(vozlisce.barva);
 
   function kazalecKotOdstotek(dogodek: PointerEvent<HTMLElement>) {
     const okvir = grafRef.current?.getBoundingClientRect();
@@ -112,6 +119,15 @@ function VozlisceOmrezja({
       data-vozlisce-id={vozlisce.id}
       onClick={priKliku}
       onPointerDown={zacniVlecenje}
+      onContextMenu={
+        priDesnemKliku
+          ? (dogodek) => {
+              dogodek.preventDefault();
+              setJeVlecenje(false);
+              priDesnemKliku(dogodek, vozlisce.id);
+            }
+          : undefined
+      }
       onPointerMove={vleci}
       onPointerUp={(dogodek) => {
         setJeVlecenje(false);

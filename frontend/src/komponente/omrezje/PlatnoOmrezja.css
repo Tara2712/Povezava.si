@@ -530,3 +530,47 @@
   font-weight: 650;
   transform: translateX(-50%);
 }
+
+.omrezje-vozlisce.barva-rdeca,
+.omrezje-opomba.barva-rdeca {
+  border-color: #e5a29a;
+  background: #fde4e1;
+}
+
+.omrezje-vozlisce.barva-rumena,
+.omrezje-opomba.barva-rumena {
+  border-color: #e6cf7a;
+  background: #fdf3cf;
+}
+
+.omrezje-vozlisce.barva-zelena,
+.omrezje-opomba.barva-zelena {
+  border-color: #9fcf93;
+  background: #e1f3dc;
+}
+
+.omrezje-vozlisce.barva-modra,
+.omrezje-opomba.barva-modra {
+  border-color: #9cbbea;
+  background: #dfeafc;
+}
+
+.omrezje-graf .zbledelo {
+  opacity: 0.15;
+}
+
+.omrezje-vozlisce,
+.omrezje-opomba,
+.omrezje-oznaka,
+.omrezje-povezave line {
+  transition: opacity 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .omrezje-vozlisce,
+  .omrezje-opomba,
+  .omrezje-oznaka,
+  .omrezje-povezave line {
+    transition: none;
+  }
+}

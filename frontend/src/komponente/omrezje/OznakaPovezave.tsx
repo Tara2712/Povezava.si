@@ -11,6 +11,7 @@ interface OznakaPovezaveProps {
   priShranitvi: (besedilo: string) => void;
   priPreklicu: () => void;
   priBrisanju: () => void;
+  zbledelo?: boolean;
 }
 
 interface UrejevalnikProps {
@@ -61,9 +62,13 @@ function OznakaPovezave({
   priShranitvi,
   priPreklicu,
   priBrisanju,
+  zbledelo = false,
 }: OznakaPovezaveProps) {
   return (
-    <div className="omrezje-oznaka" style={{ left: `${x}px`, top: `${y}px` }}>
+    <div
+      className={zbledelo ? "omrezje-oznaka zbledelo" : "omrezje-oznaka"}
+      style={{ left: `${x}px`, top: `${y}px` }}
+    >
       {urejanje ? (
         <Urejevalnik
           zacetnoBesedilo={oznaka}

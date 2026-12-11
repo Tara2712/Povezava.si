@@ -1,5 +1,13 @@
 export type VrstaVozlisca = "oseba" | "podjetje";
 export type IzvorVozlisca = "baza" | "uporabnik";
+export type BarvaElementa = "rdeca" | "rumena" | "zelena" | "modra";
+
+export const BARVE_ELEMENTOV: { vrednost: BarvaElementa; oznaka: string }[] = [
+  { vrednost: "rdeca", oznaka: "Rdeča" },
+  { vrednost: "rumena", oznaka: "Rumena" },
+  { vrednost: "zelena", oznaka: "Zelena" },
+  { vrednost: "modra", oznaka: "Modra" },
+];
 
 export interface Vozlisce {
   id: string;
@@ -9,6 +17,7 @@ export interface Vozlisce {
   x: number;
   y: number;
   slika?: string;
+  barva?: BarvaElementa;
 }
 
 export interface PovezavaOmrezja {
@@ -24,6 +33,7 @@ export interface OpombaOmrezja {
   besedilo: string;
   x: number;
   y: number;
+  barva?: BarvaElementa;
 }
 
 export interface PodatkiOmrezja {

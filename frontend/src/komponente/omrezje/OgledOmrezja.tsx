@@ -4,6 +4,7 @@ import IkonaPodjetje from "../vizualizacije/IkonaPodjetje";
 import type { OpombaOmrezja, PovezavaOmrezja, Vozlisce } from "../../podatki/omrezje";
 import { usePodrobnostiVozlisc } from "../../storitve/podrobnostiVozlisc";
 import PovecavaSlike from "./PovecavaSlike";
+import { razredBarve } from "./filterElementov";
 import "./PlatnoOmrezja.css";
 import "./KarticaOpombe.css";
 import "./OznakaPovezave.css";
@@ -183,7 +184,7 @@ function OgledOmrezja({ vozlisca, povezave, opombe }: OgledOmrezjaProps) {
             return (
               <div
                 key={opomba.id}
-                className="omrezje-opomba"
+                className={`omrezje-opomba${razredBarve(opomba.barva)}`}
                 style={{ left: `${opomba.x}%`, top: `${opomba.y}%` }}
               >
                 <div className="omrezje-opomba-glava">
@@ -219,11 +220,9 @@ function OgledOmrezja({ vozlisca, povezave, opombe }: OgledOmrezjaProps) {
             return (
               <div
                 key={vozlisce.id}
-                className={
-                  vozlisce.izvor === "uporabnik"
-                    ? "omrezje-vozlisce omrezje-vozlisce-dodano"
-                    : "omrezje-vozlisce"
-                }
+                className={`omrezje-vozlisce${
+                  vozlisce.izvor === "uporabnik" ? " omrezje-vozlisce-dodano" : ""
+                }${razredBarve(vozlisce.barva)}`}
                 data-vozlisce-id={vozlisce.id}
                 title={podrobnosti[vozlisce.id]?.namig ?? vozlisce.ime}
                 style={{ left: `${vozlisce.x}%`, top: `${vozlisce.y}%` }}

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
-import type { KeyboardEvent, PointerEvent, RefObject } from "react";
+import type { KeyboardEvent, MouseEvent, PointerEvent, RefObject } from "react";
 import type { OpombaOmrezja } from "../../podatki/omrezje";
+import { razredBarve } from "./filterElementov";
 import "./KarticaOpombe.css";
 
 const NAJVEC_ZNAKOV = 500;
@@ -14,6 +15,8 @@ interface KarticaOpombeProps {
   priPreklicu: () => void;
   priBrisanju: () => void;
   priPremiku: (x: number, y: number) => void;
+  zbledelo?: boolean;
+  priDesnemKliku?: (dogodek: MouseEvent<HTMLDivElement>) => void;
 }
 
 interface UrejevalnikProps {
@@ -65,6 +68,8 @@ function KarticaOpombe({
   priPreklicu,
   priBrisanju,
   priPremiku,
+  zbledelo = false,
+  priDesnemKliku,
 }: KarticaOpombeProps) {
   const [jeVlecenje, setJeVlecenje] = useState(false);
   const zamik = useRef({ x: 0, y: 0 });
@@ -100,8 +105,17 @@ function KarticaOpombe({
 
   return (
     <div
-      className={jeVlecenje ? "omrezje-opomba vlecenje" : "omrezje-opomba"}
+      className={`omrezje-opomba${jeVlecenje ? " vlecenje" : ""}${zbledelo ? " zbledelo" : ""}${razredBarve(opomba.barva)}`}
       style={{ left: `${opomba.x}%`, top: `${opomba.y}%` }}
+      onContextMenu={
+        priDesnemKliku && !urejanje
+          ? (dogodek) => {
+              dogodek.preventDefault();
+              setJeVlecenje(false);
+              priDesnemKliku(dogodek);
+            }
+          : undefined
+      }
     >
       <div
         className="omrezje-opomba-glava"

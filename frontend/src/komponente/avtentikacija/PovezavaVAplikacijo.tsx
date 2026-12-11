@@ -5,13 +5,26 @@ import { useAvtentikacija } from "./AvtentikacijaKontekst";
 interface PovezavaVAplikacijoProps {
   children: ReactNode;
   className?: string;
+  gostPot?: string;
 }
 
-function PovezavaVAplikacijo({ children, className }: PovezavaVAplikacijoProps) {
+function PovezavaVAplikacijo({ children, className, gostPot }: PovezavaVAplikacijoProps) {
   const { uporabnik } = useAvtentikacija();
 
+  if (!uporabnik && gostPot) {
+    return (
+      <Link className={className} to={gostPot}>
+        {children}
+      </Link>
+    );
+  }
+
   return (
-    <Link className={className} to={uporabnik ? "/omrezje" : "/prijava"}>
+    <Link
+      className={className}
+      to={uporabnik ? "/omrezje" : "/prijava"}
+      state={uporabnik ? undefined : { od: "/omrezje" }}
+    >
       {children}
     </Link>
   );

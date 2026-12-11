@@ -35,6 +35,56 @@
   box-shadow: inset 3px 0 0 var(--green);
 }
 
+.omrezje-stranska-gost {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.omrezje-stranska-gost p {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.omrezje-stranska-gost a {
+  padding: 10px 12px;
+  border: 1px solid var(--green);
+  border-radius: var(--pill);
+  font-size: 13px;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+
+.omrezje-stranska-prijava {
+  color: var(--white);
+  background: var(--green);
+}
+
+.omrezje-stranska-prijava:hover {
+  background: var(--ink);
+}
+
+.omrezje-stranska-registracija {
+  color: var(--green);
+  background: var(--white);
+}
+
+.omrezje-stranska-registracija:hover {
+  background: var(--green-light);
+}
+
+.omrezje-stranska-gost a:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
 @media (max-width: 700px) {
   .omrezje-stranska {
     flex-direction: row;
@@ -55,5 +105,21 @@
     display: flex;
     gap: 4px;
     margin-top: 0;
+  }
+
+  .omrezje-stranska-gost {
+    width: auto;
+    display: flex;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .omrezje-stranska-gost p {
+    display: none;
+  }
+
+  .omrezje-stranska-gost a {
+    padding: 7px 12px;
   }
 }

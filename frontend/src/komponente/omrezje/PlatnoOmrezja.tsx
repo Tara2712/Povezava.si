@@ -1,5 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { PointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { MouseEvent, PointerEvent } from "react";
+import MeniBarv from "./MeniBarv";
+import FilterPlatna from "./FilterPlatna";
+import { PRAZEN_FILTER, ustrezaFiltru } from "./filterElementov";
+import type { FilterPlatna as Filter } from "./filterElementov";
 import KontrolePovecave from "./KontrolePovecave";
 import { omejiPovecavo } from "./povecavaPlatna";
 import VozlisceOmrezja from "./VozlisceOmrezja";
@@ -7,7 +11,12 @@ import OznakaPovezave from "./OznakaPovezave";
 import KarticaOpombe from "./KarticaOpombe";
 import Legenda from "./Legenda";
 import ZapiskiOmrezja from "./ZapiskiOmrezja";
-import type { OpombaOmrezja, PovezavaOmrezja, Vozlisce } from "../../podatki/omrezje";
+import type {
+  BarvaElementa,
+  OpombaOmrezja,
+  PovezavaOmrezja,
+  Vozlisce,
+} from "../../podatki/omrezje";
 import { usePodrobnostiVozlisc } from "../../storitve/podrobnostiVozlisc";
 import "./PlatnoOmrezja.css";
 
@@ -31,6 +40,14 @@ interface PlatnoOmrezjaProps {
   priOdstranitviVozlisca: (vozlisceId: string) => void;
   priPremikuVozlisca: (vozlisceId: string, x: number, y: number) => void;
   priSlikiVozlisca: (vozlisceId: string, datoteka: File | null) => Promise<void>;
+  priBarvi: (vrsta: "vozlisce" | "opomba", id: string, barva: BarvaElementa | undefined) => void;
+}
+
+interface OdprtMeniBarv {
+  vrsta: "vozlisce" | "opomba";
+  id: string;
+  x: number;
+  y: number;
 }
 
 interface Mere {
@@ -53,6 +70,13 @@ interface Tocka {
 
 const PRAZNE_MERE: Mere = { sirina: 0, visina: 0, vozlisca: {} };
 const REZA_OB_ROBU = 3;
+
+function robPlatna(osnova: { sirina: number; visina: number }, z: number) {
+  return {
+    x: z < 1 ? osnova.sirina * (1 - z) : 0,
+    y: z < 1 ? osnova.visina * (1 - z) : 0,
+  };
+}
 
 function robVozlisca(od: Tocka, do_: Tocka, polSirine: number, polVisine: number): Tocka {
   const dx = do_.x - od.x;
@@ -87,7 +111,28 @@ function PlatnoOmrezja({
   priOdstranitviVozlisca,
   priPremikuVozlisca,
   priSlikiVozlisca,
+  priBarvi,
 }: PlatnoOmrezjaProps) {
+  const [meniBarv, setMeniBarv] = useState<OdprtMeniBarv | null>(null);
+  const [filter, setFilter] = useState<Filter>(PRAZEN_FILTER);
+  const zapriMeniBarv = useCallback(() => setMeniBarv(null), []);
+
+  function odpriMeniBarv(dogodek: MouseEvent, vrsta: OdprtMeniBarv["vrsta"], id: string) {
+    setMeniBarv({ vrsta, id, x: dogodek.clientX, y: dogodek.clientY });
+  }
+
+  const zbledelaVozlisca = new Set(
+    vozlisca.filter((v) => !ustrezaFiltru(filter, v.vrsta, v.barva)).map((v) => v.id),
+  );
+  const jeOpombaZbledela = (opomba: OpombaOmrezja) =>
+    zbledelaVozlisca.has(opomba.vozlisceId) || !ustrezaFiltru(filter, "opomba", opomba.barva);
+  const jePovezavaZbledela = (povezava: PovezavaOmrezja) =>
+    zbledelaVozlisca.has(povezava.izVozliscaId) || zbledelaVozlisca.has(povezava.vVozlisceId);
+  const barvaVMeniju = meniBarv
+    ? meniBarv.vrsta === "vozlisce"
+      ? vozlisca.find((v) => v.id === meniBarv.id)?.barva
+      : opombe.find((o) => o.id === meniBarv.id)?.barva
+    : undefined;
   const podrobnosti = usePodrobnostiVozlisc(vozlisca);
   const [mere, setMere] = useState<Mere>(PRAZNE_MERE);
   const [povlek, setPovlek] = useState<Povlek | null>(null);
@@ -105,11 +150,7 @@ function PlatnoOmrezja({
 
   const izId = povlek?.izId ?? null;
 
-  const robPlatna = (z: number) => ({
-    x: z < 1 ? osnova.sirina * (1 - z) : 0,
-    y: z < 1 ? osnova.visina * (1 - z) : 0,
-  });
-  const praznRob = robPlatna(povecava);
+  const praznRob = robPlatna(osnova, povecava);
 
   function nastaviPovecavo(nova: number, x?: number, y?: number) {
     const okno = oknoRef.current;
@@ -130,13 +171,13 @@ function PlatnoOmrezja({
     const s = sidro.current;
     if (!okno || !s) return;
     sidro.current = null;
-    const prejRob = robPlatna(s.prej);
-    const novRob = robPlatna(povecava);
+    const prejRob = robPlatna(osnova, s.prej);
+    const novRob = robPlatna(osnova, povecava);
     const gx = (okno.scrollLeft + s.x - prejRob.x) / s.prej;
     const gy = (okno.scrollTop + s.y - prejRob.y) / s.prej;
     okno.scrollLeft = gx * povecava + novRob.x - s.x;
     okno.scrollTop = gy * povecava + novRob.y - s.y;
-  }, [povecava]);
+  }, [povecava, osnova]);
 
   useLayoutEffect(() => {
     const okno = oknoRef.current;
@@ -355,6 +396,7 @@ function PlatnoOmrezja({
           <span />
         </button>
         <span className={jeJavno ? "aktivno" : undefined}>Javno</span>
+        <FilterPlatna filter={filter} priSpremembi={setFilter} />
       </div>
 
       <div className="omrezje-graf-ovoj">
@@ -443,6 +485,7 @@ function PlatnoOmrezja({
                   return (
                     <line
                       key={povezava.id}
+                      className={jePovezavaZbledela(povezava) ? "zbledelo" : undefined}
                       x1={zacetek.x}
                       y1={zacetek.y}
                       x2={konec.x}
@@ -464,7 +507,11 @@ function PlatnoOmrezja({
 
                   return (
                     <line
-                      className="omrezje-povezava-opomba"
+                      className={
+                        jeOpombaZbledela(opomba)
+                          ? "omrezje-povezava-opomba zbledelo"
+                          : "omrezje-povezava-opomba"
+                      }
                       key={opomba.id}
                       x1={zacetek.x}
                       y1={zacetek.y}
@@ -503,6 +550,8 @@ function PlatnoOmrezja({
                   }}
                   priBrisanju={() => priBrisanjuOpombe(opomba.id)}
                   priPremiku={(x, y) => priPremikuOpombe(opomba.id, x, y)}
+                  zbledelo={jeOpombaZbledela(opomba)}
+                  priDesnemKliku={(dogodek) => odpriMeniBarv(dogodek, "opomba", opomba.id)}
                 />
               ))}
 
@@ -527,6 +576,7 @@ function PlatnoOmrezja({
                     }}
                     priPreklicu={() => setUrejanjeId(null)}
                     priBrisanju={() => priBrisanjuPovezave(povezava.id)}
+                    zbledelo={jePovezavaZbledela(povezava)}
                   />
                 );
               })}
@@ -543,12 +593,24 @@ function PlatnoOmrezja({
                   priPremiku={pripenjanje || povlek ? undefined : priPremikuVozlisca}
                   podrobnosti={podrobnosti[vozlisce.id]}
                   priSliki={priSlikiVozlisca}
+                  zbledelo={zbledelaVozlisca.has(vozlisce.id)}
+                  priDesnemKliku={(dogodek, id) => odpriMeniBarv(dogodek, "vozlisce", id)}
                 />
               ))}
             </div>
           </div>
         </div>
       </div>
+
+      {meniBarv && (
+        <MeniBarv
+          x={meniBarv.x}
+          y={meniBarv.y}
+          trenutna={barvaVMeniju}
+          priIzbiri={(barva) => priBarvi(meniBarv.vrsta, meniBarv.id, barva)}
+          priZapiranju={zapriMeniBarv}
+        />
+      )}
 
       <div className="omrezje-spodaj">
         <Legenda />

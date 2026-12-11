@@ -7,6 +7,7 @@ import PlatnoOmrezja from "../komponente/omrezje/PlatnoOmrezja";
 import ZgodovinaOmrezja from "../komponente/omrezje/ZgodovinaOmrezja";
 import { PRIVZETI_NASLOV_OMREZJA } from "../podatki/omrezje";
 import type {
+  BarvaElementa,
   OpombaOmrezja,
   PodatkiOmrezja,
   PovezavaOmrezja,
@@ -222,6 +223,18 @@ function Omrezje({ zacetno }: OmrezjeProps) {
     );
   }
 
+  function nastaviBarvo(
+    vrsta: "vozlisce" | "opomba",
+    id: string,
+    barva: BarvaElementa | undefined,
+  ) {
+    if (vrsta === "vozlisce") {
+      setVozlisca((prejsnja) => prejsnja.map((v) => (v.id === id ? { ...v, barva } : v)));
+    } else {
+      setOpombe((prejsnje) => prejsnje.map((o) => (o.id === id ? { ...o, barva } : o)));
+    }
+  }
+
   function izbrisiOpombo(opombaId: string) {
     setOpombe((prejsnje) => prejsnje.filter((o) => o.id !== opombaId));
   }
@@ -307,6 +320,7 @@ function Omrezje({ zacetno }: OmrezjeProps) {
           priOdstranitviVozlisca={odstraniVozlisce}
           priPremikuVozlisca={premakniVozlisce}
           priSlikiVozlisca={nastaviSlikoVozlisca}
+          priBarvi={nastaviBarvo}
         />
       </div>
 
