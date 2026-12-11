@@ -51,9 +51,10 @@ function DodajOsebo({ zacetniNiz, priZapiranju, priDodani }: DodajOsebaProps) {
   const [napaka, setNapaka] = useState("");
   const imeRef = useRef<HTMLInputElement>(null);
   const priimekRef = useRef<HTMLInputElement>(null);
+  const prvoPolje = useRef(oseba.ime ? priimekRef : imeRef);
 
   useEffect(() => {
-    (oseba.ime ? priimekRef : imeRef).current?.focus();
+    prvoPolje.current.current?.focus();
   }, []);
 
   useEffect(() => {
