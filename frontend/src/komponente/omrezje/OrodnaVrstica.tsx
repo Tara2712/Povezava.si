@@ -25,8 +25,8 @@ function OrodnaVrstica({
   return (
     <div className="omrezje-orodja">
       <IskalnikSubjektov
-        placeholder="Podjetje"
-        ariaOznaka="Iskanje podjetja"
+        placeholder="Podjetje ali matična št."
+        ariaOznaka="Iskanje podjetja po imenu ali matični številki"
         iskanje={isciPodjetja}
         dodaniId={dodaniId}
         priIzbiri={priIzbiri}

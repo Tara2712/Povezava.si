@@ -62,6 +62,7 @@ function filtrirajOmrezja(omrezja: JavnoOmrezje[], iskanje: string, razvrstitev:
 
 function JavnaOmrezja() {
   const { uporabnik } = useAvtentikacija();
+  const [odprta, setOdprta] = useState<Set<string>>(() => new Set());
   const [omrezja, setOmrezja] = useState<JavnoOmrezje[] | null>(null);
   const [napaka, setNapaka] = useState(false);
   const [iskanje, setIskanje] = useState("");
@@ -101,6 +102,15 @@ function JavnaOmrezja() {
     } finally {
       setIzvazamId(null);
     }
+  }
+
+  function preklopi(id: string) {
+    setOdprta((prejsnja) => {
+      const naslednja = new Set(prejsnja);
+      if (naslednja.has(id)) naslednja.delete(id);
+      else naslednja.add(id);
+      return naslednja;
+    });
   }
 
   return (
@@ -174,47 +184,86 @@ function JavnaOmrezja() {
 
         {prikazana.length > 0 && (
           <ul className="profil-omrezja javna-omrezja">
-            {prikazana.map((omrezje) => (
-              <li key={omrezje.id}>
-                <div className="javna-omrezje-opis">
-                  <strong>{omrezje.naslov}</strong>
-                  <small>
-                    {omrezje.avtorIme} · {omrezje.steviloVozlisc}{" "}
-                    {besedaVozlisce(omrezje.steviloVozlisc)} · {omrezje.steviloPovezav}{" "}
-                    {besedaPovezava(omrezje.steviloPovezav)} · posodobljeno{" "}
-                    {oblikujDatum(omrezje.posodobljeno)}
-                  </small>
-                </div>
-                <div className="profil-omrezje-desno">
-                  {napakaIzvozaId === omrezje.id && (
-                    <span className="profil-izvoz-napaka" role="status">
-                      Izvoz ni uspel
-                    </span>
-                  )}
-                  {omrezje.avtorId === uporabnik?.uid && (
-                    <span className="profil-oznaka javno">Vaše omrežje</span>
-                  )}
-                  <button
-                    className="profil-izvoz"
-                    type="button"
-                    disabled={izvazamId !== null}
-                    onClick={() => izvozi(omrezje.id)}
-                    aria-label={`Izvozi omrežje ${omrezje.naslov} v PDF`}
-                  >
-                    {izvazamId === omrezje.id ? "Izvažam ..." : "PDF"}
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-                    </svg>
-                  </button>
-                </div>
+            {prikazana.map((omrezje) => {
+              const jeOdprto = odprta.has(omrezje.id);
+              const idGrafa = `graf-${omrezje.id}`;
 
-                <OgledOmrezja
-                  vozlisca={omrezje.vozlisca}
-                  povezave={omrezje.povezave}
-                  opombe={omrezje.opombe}
-                />
-              </li>
-            ))}
+              return (
+                <li key={omrezje.id}>
+                  <button
+                    className="javna-omrezje-opis"
+                    type="button"
+                    aria-expanded={jeOdprto}
+                    aria-controls={idGrafa}
+                    onClick={() => preklopi(omrezje.id)}
+                  >
+                    <strong>{omrezje.naslov}</strong>
+                    <small>
+                      {omrezje.avtorIme} · {omrezje.steviloVozlisc}{" "}
+                      {besedaVozlisce(omrezje.steviloVozlisc)} · {omrezje.steviloPovezav}{" "}
+                      {besedaPovezava(omrezje.steviloPovezav)} · posodobljeno{" "}
+                      {oblikujDatum(omrezje.posodobljeno)}
+                    </small>
+                  </button>
+                  <div className="profil-omrezje-desno">
+                    {napakaIzvozaId === omrezje.id && (
+                      <span className="profil-izvoz-napaka" role="status">
+                        Izvoz ni uspel
+                      </span>
+                    )}
+                    {omrezje.avtorId === uporabnik?.uid && (
+                      <span className="profil-oznaka javno">Vaše omrežje</span>
+                    )}
+                    {omrezje.avtorId === uporabnik?.uid && (
+                      <Link
+                        className="profil-izvoz profil-uredi"
+                        to={`/omrezje/${omrezje.id}`}
+                        aria-label={`Uredi omrežje ${omrezje.naslov}`}
+                      >
+                        Uredi
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" />
+                        </svg>
+                      </Link>
+                    )}
+                    <button
+                      className="profil-izvoz"
+                      type="button"
+                      disabled={izvazamId !== null}
+                      onClick={() => izvozi(omrezje.id)}
+                      aria-label={`Izvozi omrežje ${omrezje.naslov} v PDF`}
+                    >
+                      {izvazamId === omrezje.id ? "Izvažam ..." : "PDF"}
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+                      </svg>
+                    </button>
+                    <button
+                      className={`javna-omrezje-puscica${jeOdprto ? " odprto" : ""}`}
+                      type="button"
+                      aria-expanded={jeOdprto}
+                      aria-controls={idGrafa}
+                      aria-label={`${jeOdprto ? "Skrij" : "Prikaži"} graf omrežja ${omrezje.naslov}`}
+                      onClick={() => preklopi(omrezje.id)}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  {jeOdprto && (
+                    <div className="javna-omrezje-graf" id={idGrafa}>
+                      <OgledOmrezja
+                        vozlisca={omrezje.vozlisca}
+                        povezave={omrezje.povezave}
+                        opombe={omrezje.opombe}
+                      />
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

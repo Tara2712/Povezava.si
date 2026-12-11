@@ -10,6 +10,7 @@ interface GlavaOmrezjaProps {
   priSpremembiNaslova: (naslov: string) => void;
   priShranjevanju: () => void;
   priIzvozu: () => Promise<void>;
+  priZgodovini?: () => void;
   stanje: StanjeShranjevanja;
   sporocilo: string;
 }
@@ -19,6 +20,7 @@ function GlavaOmrezja({
   priSpremembiNaslova,
   priShranjevanju,
   priIzvozu,
+  priZgodovini,
   stanje,
   sporocilo,
 }: GlavaOmrezjaProps) {
@@ -69,6 +71,12 @@ function GlavaOmrezja({
           >
             {sporocilo}
           </span>
+        )}
+
+        {priZgodovini && (
+          <button className="omrezje-gumb omrezje-gumb-izvoz" type="button" onClick={priZgodovini}>
+            Zgodovina
+          </button>
         )}
 
         <button

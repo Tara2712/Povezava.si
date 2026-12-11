@@ -4,6 +4,7 @@ import GlavaOmrezja from "../komponente/omrezje/GlavaOmrezja";
 import type { StanjeShranjevanja } from "../komponente/omrezje/GlavaOmrezja";
 import OrodnaVrstica from "../komponente/omrezje/OrodnaVrstica";
 import PlatnoOmrezja from "../komponente/omrezje/PlatnoOmrezja";
+import ZgodovinaOmrezja from "../komponente/omrezje/ZgodovinaOmrezja";
 import { PRIVZETI_NASLOV_OMREZJA } from "../podatki/omrezje";
 import type {
   OpombaOmrezja,
@@ -13,6 +14,7 @@ import type {
 } from "../podatki/omrezje";
 import { shraniOmrezje } from "../storitve/omrezje";
 import { izvoziOmrezjeVPdf } from "../storitve/izvozPdf";
+import type { VsebinaRazlicice } from "../storitve/razliciceOmrezja";
 import type { RezultatIskanja } from "../storitve/omrezje";
 import "../style/Omrezje.css";
 
@@ -78,6 +80,7 @@ function Omrezje({ zacetno }: OmrezjeProps) {
   const [omrezjeId, setOmrezjeId] = useState<string | null>(zacetno?.id ?? null);
   const [stanje, setStanje] = useState<StanjeShranjevanja>("mirovanje");
   const [sporocilo, setSporocilo] = useState("");
+  const [zgodovinaOdprta, setZgodovinaOdprta] = useState(false);
 
   async function shrani() {
     setStanje("shranjujem");
@@ -104,6 +107,21 @@ function Omrezje({ zacetno }: OmrezjeProps) {
       setStanje("napaka");
       setSporocilo(besediloNapakeShranjevanja(n));
     }
+  }
+
+  async function obnoviRazlicico(vsebina: VsebinaRazlicice) {
+    if (!omrezjeId) return;
+
+    await shraniOmrezje({ ...vsebina, javno: jeJavno }, omrezjeId);
+
+    setNaslov(vsebina.naslov);
+    setZapiski(vsebina.zapiski);
+    setVozlisca(vsebina.vozlisca);
+    setPovezave(vsebina.povezave);
+    setOpombe(vsebina.opombe);
+    setPripenjanje(false);
+    setStanje("shranjeno");
+    setSporocilo(`Različica obnovljena ob ${new Date().toLocaleTimeString("sl-SI")}`);
   }
 
   const dodajPovezavo = useCallback(
@@ -171,6 +189,22 @@ function Omrezje({ zacetno }: OmrezjeProps) {
     setOpombe((prejsnje) => prejsnje.map((o) => (o.id === opombaId ? { ...o, x, y } : o)));
   }
 
+  function premakniVozlisce(vozlisceId: string, x: number, y: number) {
+    const staro = vozlisca.find((v) => v.id === vozlisceId);
+    if (!staro) return;
+
+    const dx = x - staro.x;
+    const dy = y - staro.y;
+    const omeji = (vrednost: number) => Math.min(Math.max(vrednost, 6), 94);
+
+    setVozlisca((prejsnja) => prejsnja.map((v) => (v.id === vozlisceId ? { ...v, x, y } : v)));
+    setOpombe((prejsnje) =>
+      prejsnje.map((o) =>
+        o.vozlisceId === vozlisceId ? { ...o, x: omeji(o.x + dx), y: omeji(o.y + dy) } : o,
+      ),
+    );
+  }
+
   function izbrisiOpombo(opombaId: string) {
     setOpombe((prejsnje) => prejsnje.filter((o) => o.id !== opombaId));
   }
@@ -219,6 +253,7 @@ function Omrezje({ zacetno }: OmrezjeProps) {
               opombe,
             })
           }
+          priZgodovini={omrezjeId ? () => setZgodovinaOdprta(true) : undefined}
           stanje={stanje}
           sporocilo={sporocilo}
         />
@@ -246,8 +281,17 @@ function Omrezje({ zacetno }: OmrezjeProps) {
           priOznaki={nastaviOznako}
           priBrisanjuPovezave={izbrisiPovezavo}
           priOdstranitviVozlisca={odstraniVozlisce}
+          priPremikuVozlisca={premakniVozlisce}
         />
       </div>
+
+      {zgodovinaOdprta && omrezjeId && (
+        <ZgodovinaOmrezja
+          omrezjeId={omrezjeId}
+          priObnovi={obnoviRazlicico}
+          priZapiranju={() => setZgodovinaOdprta(false)}
+        />
+      )}
     </main>
   );
 }

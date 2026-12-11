@@ -10,6 +10,80 @@
 
 .javna-omrezja li > .javna-omrezje-opis {
   flex: 1;
+  min-width: 0;
+  margin: -6px 0;
+  padding: 6px 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.javna-omrezja li > .javna-omrezje-opis:hover strong {
+  color: var(--green);
+}
+
+.javna-omrezje-opis:focus-visible,
+.javna-omrezje-puscica:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.javna-omrezje-puscica {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--white);
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.javna-omrezje-puscica:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.javna-omrezje-puscica svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.25s;
+}
+
+.javna-omrezje-puscica.odprto svg {
+  transform: rotate(180deg);
+}
+
+.javna-omrezja li > .javna-omrezje-graf {
+  flex: 0 0 100%;
+  min-width: 0;
+  animation: javna-omrezje-odpri 0.25s ease-out;
+}
+
+@keyframes javna-omrezje-odpri {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .javna-omrezja li > .javna-omrezje-graf,
+  .javna-omrezje-puscica svg {
+    animation: none;
+    transition: none;
+  }
 }
 
 .javna-omrezja li > .ogled-omrezja,

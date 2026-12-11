@@ -128,6 +128,18 @@
   transform: translate(-50%, -50%);
 }
 
+.omrezje-vozlisce.premicno {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.omrezje-vozlisce.vlecenje {
+  z-index: 4;
+  cursor: grabbing;
+  box-shadow: 0 14px 34px rgba(35, 71, 53, 0.16);
+}
+
 .omrezje-vozlisce-cilj {
   border-color: var(--green);
   box-shadow: 0 0 0 3px var(--green-light), 0 8px 25px rgba(35, 71, 53, 0.07);
