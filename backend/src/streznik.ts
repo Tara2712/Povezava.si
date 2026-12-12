@@ -9,7 +9,7 @@ if (existsSync(".env")) {
 try {
   const konfiguracija = preberiKonfiguracijo();
 
-  ustvariAplikacijo().listen(konfiguracija.PORT, (napaka) => {
+  ustvariAplikacijo(konfiguracija).listen(konfiguracija.PORT, (napaka) => {
     if (napaka) {
       console.error(`Strežnika ni mogoče zagnati: ${napaka.message}`);
       process.exit(1);
