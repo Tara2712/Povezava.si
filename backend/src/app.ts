@@ -1,4 +1,5 @@
 import express, { type Express } from "express";
+import { potiZdravja } from "./poti/zdravje.js";
 
 export function ustvariAplikacijo(): Express {
   const app = express();
@@ -6,9 +7,7 @@ export function ustvariAplikacijo(): Express {
   app.disable("x-powered-by");
   app.use(express.json({ limit: "600kb" }));
 
-  app.get("/", (_req, res) => {
-    res.json({ sporocilo: "Backend deluje!" });
-  });
+  app.use("/api/zdravje", potiZdravja);
 
   return app;
 }
