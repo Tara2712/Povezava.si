@@ -1,7 +1,22 @@
+import { existsSync } from "node:fs";
 import { ustvariAplikacijo } from "./app.js";
+import { preberiKonfiguracijo } from "./konfiguracija.js";
 
-const PORT = Number(process.env.PORT) || 3000;
+if (existsSync(".env")) {
+  process.loadEnvFile(".env");
+}
 
-ustvariAplikacijo().listen(PORT, () => {
-  console.log(`Strežnik teče na portu ${PORT}`);
-});
+try {
+  const konfiguracija = preberiKonfiguracijo();
+
+  ustvariAplikacijo().listen(konfiguracija.PORT, (napaka) => {
+    if (napaka) {
+      console.error(`Strežnika ni mogoče zagnati: ${napaka.message}`);
+      process.exit(1);
+    }
+    console.log(`Strežnik teče na portu ${konfiguracija.PORT} (${konfiguracija.NODE_ENV})`);
+  });
+} catch (napaka) {
+  console.error(napaka instanceof Error ? napaka.message : napaka);
+  process.exit(1);
+}
