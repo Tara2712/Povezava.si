@@ -1,14 +1,21 @@
 import cors from "cors";
 import express, { type Express } from "express";
 import helmet from "helmet";
+import type { Logger } from "pino";
 import type { Konfiguracija } from "./konfiguracija.js";
 import { potiZdravja } from "./poti/zdravje.js";
+import { belezenjeZahtev } from "./vmesna/belezenje.js";
 
-export function ustvariAplikacijo(konfiguracija: Konfiguracija): Express {
+export interface Odvisnosti {
+  dnevnik: Logger;
+}
+
+export function ustvariAplikacijo(konfiguracija: Konfiguracija, odvisnosti: Odvisnosti): Express {
   const app = express();
 
   app.disable("x-powered-by");
 
+  app.use(belezenjeZahtev(odvisnosti.dnevnik));
   app.use(helmet());
   app.use(
     cors({
