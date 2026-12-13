@@ -1,5 +1,6 @@
 import { pridobiSupabaseUporabnika } from "../supabase";
 import { klicApi } from "./api";
+import { pocistiNeuporabljeneSlike } from "./slikeOseb";
 import { TIPI_OSEB } from "../podatki/omrezje";
 import type {
   IzvorVozlisca,
@@ -157,6 +158,8 @@ export async function shraniOmrezje(
         telo: podatki,
       })
     : await klicApi<{ id: string }>("/api/omrezja", { metoda: "POST", telo: podatki });
+
+  pocistiNeuporabljeneSlike().catch(console.error);
 
   return odgovor.id;
 }
