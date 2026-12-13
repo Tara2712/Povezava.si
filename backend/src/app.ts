@@ -5,6 +5,7 @@ import type { Logger } from "pino";
 import type { Konfiguracija } from "./konfiguracija.js";
 import { potiZdravja } from "./poti/zdravje.js";
 import { belezenjeZahtev } from "./vmesna/belezenje.js";
+import { nenajdeno, obravnavaNapak } from "./vmesna/napake.js";
 
 export interface Odvisnosti {
   dnevnik: Logger;
@@ -29,6 +30,9 @@ export function ustvariAplikacijo(konfiguracija: Konfiguracija, odvisnosti: Odvi
   app.use(express.json({ limit: "600kb" }));
 
   app.use("/api/zdravje", potiZdravja);
+
+  app.use(nenajdeno);
+  app.use(obravnavaNapak);
 
   return app;
 }
