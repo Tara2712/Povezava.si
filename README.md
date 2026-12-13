@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="frontend/public/Povezava.si.png" alt="Povezava.si" width="180">
+  <img src="frontend/public/Povezava.si.png" alt="Povezava.si" width="300">
 </p>
 
 Spletna platforma za raziskovanje, iskanje in vizualizacijo poslovnih povezav med podjetji, podjetniki in politiki v Sloveniji. Podatki se samodejno zajemajo iz javnih virov (AJPES, OPSI, Državni zbor RS). Uporabnik iz njih gradi interaktivna omrežja, dodaja svoje osebe in podjetja, omrežja shrani zasebno ali javno in jih izvozi v PDF.
