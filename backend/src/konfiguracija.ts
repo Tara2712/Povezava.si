@@ -19,6 +19,8 @@ const shemaOkolja = z.object({
         .map((izvor) => izvor.trim())
         .filter(Boolean),
     ),
+  
+  ZAUPAJ_PROXYJU: z.coerce.number().int().min(0).default(0),
 });
 
 export type Konfiguracija = z.infer<typeof shemaOkolja>;
