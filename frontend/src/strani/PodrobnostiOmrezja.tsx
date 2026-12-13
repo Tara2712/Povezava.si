@@ -142,6 +142,7 @@ function OmrezjeZaId({ id }: OmrezjeZaIdProps) {
               vozlisca={nalaganje.omrezje.podatki.vozlisca}
               povezave={nalaganje.omrezje.podatki.povezave}
               opombe={nalaganje.omrezje.podatki.opombe}
+              omrezjeId={nalaganje.omrezje.id}
             />
           ) : (
             <p className="ogled-prazno">Omrežje nima vozlišč.</p>

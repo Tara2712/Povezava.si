@@ -12,10 +12,17 @@ export type PreveriIdZeton = (
   zeton: string,
 ) => Promise<{ uid: string; email?: string; email_verified?: boolean }>;
 
-export function ustvariPreveriZeton(preveriIdZeton: PreveriIdZeton): RequestHandler {
+export function ustvariPreveriZeton(
+  preveriIdZeton: PreveriIdZeton,
+  { obvezno = true }: { obvezno?: boolean } = {},
+): RequestHandler {
   return async (req, _res, next) => {
     const zeton = req.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
     if (!zeton) {
+      if (!obvezno) {
+        next();
+        return;
+      }
       throw new NapakaApi(401, "MANJKA_ZETON", "Za to dejanje se prijavite.");
     }
 

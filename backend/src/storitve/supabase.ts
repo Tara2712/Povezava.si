@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Konfiguracija } from "../konfiguracija.js";
 
-export type OdjemalecUporabnika = (zeton: string) => SupabaseClient;
+export type OdjemalecUporabnika = (zeton: string | null) => SupabaseClient;
 
 export function ustvariOdjemalcaUporabnika(konfiguracija: Konfiguracija): OdjemalecUporabnika {
   return (zeton) =>
