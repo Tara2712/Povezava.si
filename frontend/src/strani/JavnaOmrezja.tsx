@@ -343,6 +343,7 @@ function JavnaOmrezja() {
                         povezave={omrezje.povezave}
                         opombe={omrezje.opombe}
                         poudarjena={zadetki}
+                        omrezjeId={omrezje.id}
                       />
                     </div>
                   )}

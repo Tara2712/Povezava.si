@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { pridobiSupabaseUporabnika } from "../supabase";
+import { jePrijavljen, klicApi } from "./api";
 import { TIPI_OSEB } from "../podatki/omrezje";
 import type { Vozlisce } from "../podatki/omrezje";
 
@@ -36,7 +37,7 @@ interface PodjetnikVrstica {
   id: number;
   vloga: "ustanovitelj" | "zastopnik";
   funkcija: string | null;
-  podjetja: { popolno_ime: string | null } | { popolno_ime: string | null }[] | null;
+  podjetje: string | null;
 }
 
 interface UporabniskaOsebaVrstica {
@@ -50,7 +51,17 @@ interface VlogaPoImenu {
   ime: string;
   vir: "politik" | "podjetnik";
   opis: string;
+  zanesljivost: "ime";
 }
+
+interface PodrobnostiRegistra {
+  ustanovitelji: UstanoviteljVrstica[];
+  podjetniki: PodjetnikVrstica[];
+  vloge: VlogaPoImenu[];
+}
+
+const PRAZEN_REGISTER: PodrobnostiRegistra = { ustanovitelji: [], podjetniki: [], vloge: [] };
+const NAJVEC_IMEN_NA_KLIC = 100;
 
 type Izvor =
   | { vrsta: "podjetje"; maticna: number }
@@ -95,8 +106,7 @@ function opisPodjetnika(podjetnik: PodjetnikVrstica): string {
     podjetnik.vloga === "ustanovitelj"
       ? "Ustanovitelj"
       : prvaVelika(podjetnik.funkcija ?? "zastopnik");
-  const podjetje = Array.isArray(podjetnik.podjetja) ? podjetnik.podjetja[0] : podjetnik.podjetja;
-  return podjetje?.popolno_ime ? `${vloga} · ${podjetje.popolno_ime}` : vloga;
+  return podjetnik.podjetje ? `${vloga} · ${podjetnik.podjetje}` : vloga;
 }
 
 function opisUporabniskeOsebe(oseba: UporabniskaOsebaVrstica): string {
@@ -116,7 +126,57 @@ async function izvedi<T>(poizvedba: PromiseLike<{ data: T[] | null; error: unkno
   return data ?? [];
 }
 
-export async function pridobiPodrobnostiVozlisc(vozlisca: Vozlisce[]): Promise<PodrobnostiPoId> {
+async function podrobnostiIzRegistra(
+  maticne: number[],
+  podjetniki: number[],
+  imena: string[],
+  omrezjeId?: string,
+): Promise<PodrobnostiRegistra> {
+  if (!maticne.length && !podjetniki.length && !imena.length) return PRAZEN_REGISTER;
+
+  if (await jePrijavljen()) {
+    const skupine: string[][] = [];
+    for (let i = 0; i < imena.length; i += NAJVEC_IMEN_NA_KLIC) {
+      skupine.push(imena.slice(i, i + NAJVEC_IMEN_NA_KLIC));
+    }
+    if (skupine.length === 0) skupine.push([]);
+
+    const odgovori = await Promise.all(
+      skupine.map((del, i) =>
+        klicApi<PodrobnostiRegistra>("/api/register/podrobnosti", {
+          metoda: "POST",
+          telo: {
+            maticne: i === 0 ? maticne : [],
+            podjetniki: i === 0 ? podjetniki : [],
+            imena: del,
+          },
+        }),
+      ),
+    );
+
+    return {
+      ustanovitelji: odgovori.flatMap((o) => o.ustanovitelji),
+      podjetniki: odgovori.flatMap((o) => o.podjetniki),
+      vloge: odgovori.flatMap((o) => o.vloge),
+    };
+  }
+
+  if (omrezjeId) {
+    return klicApi<PodrobnostiRegistra>(
+      `/api/omrezja/${encodeURIComponent(omrezjeId)}/podrobnosti`,
+      { prijava: "ce-je" },
+    );
+  }
+
+  return PRAZEN_REGISTER;
+}
+
+const jeVeljavenId = (stevilo: number) => Number.isSafeInteger(stevilo) && stevilo > 0;
+
+export async function pridobiPodrobnostiVozlisc(
+  vozlisca: Vozlisce[],
+  omrezjeId?: string,
+): Promise<PodrobnostiPoId> {
   const gold = pridobiSupabaseUporabnika().schema("gold");
   const izvori = new Map(vozlisca.map((v) => [v.id, razberiIzvor(v.id)]));
   const zbiri = <T>(vrsta: Izvor["vrsta"], vrednost: (izvor: Izvor) => T) =>
@@ -132,22 +192,13 @@ export async function pridobiPodrobnostiVozlisc(vozlisca: Vozlisce[]): Promise<P
     i.vrsta === "uporabniska-oseba" ? i.id : 0,
   );
   const imenaOseb = [...new Set(vozlisca.filter((v) => v.vrsta === "oseba").map((v) => v.ime))];
+  const imenaZaRegister = imenaOseb.filter((ime) => ime.trim().length > 0 && ime.length <= 300);
 
   const prazno = Promise.resolve([]);
   const rezultati = await Promise.allSettled([
     maticne.length
       ? izvedi<PodjetjeVrstica>(
           gold.from("podjetja").select("maticna_stevilka, naselje").in("maticna_stevilka", maticne),
-        )
-      : prazno,
-    maticne.length
-      ? izvedi<UstanoviteljVrstica>(
-          gold
-            .from("podjetniki")
-            .select("maticna_stevilka, polno_ime")
-            .eq("vloga", "ustanovitelj")
-            .in("maticna_stevilka", maticne)
-            .order("polno_ime"),
         )
       : prazno,
     uporabniskaPodjetja.length
@@ -166,14 +217,6 @@ export async function pridobiPodrobnostiVozlisc(vozlisca: Vozlisce[]): Promise<P
             .in("oseba_sifra", politiki),
         )
       : prazno,
-    podjetniki.length
-      ? izvedi<PodjetnikVrstica>(
-          gold
-            .from("podjetniki")
-            .select("id, vloga, funkcija, podjetja(popolno_ime)")
-            .in("id", podjetniki),
-        )
-      : prazno,
     uporabniskeOsebe.length
       ? izvedi<UporabniskaOsebaVrstica>(
           gold
@@ -182,25 +225,31 @@ export async function pridobiPodrobnostiVozlisc(vozlisca: Vozlisce[]): Promise<P
             .in("id", uporabniskeOsebe),
         )
       : prazno,
-    imenaOseb.length
-      ? izvedi<VlogaPoImenu>(gold.rpc("vloge_po_imenu", { imena: imenaOseb }))
-      : prazno,
   ]);
+
+  let register = PRAZEN_REGISTER;
+  try {
+    register = await podrobnostiIzRegistra(
+      [...new Set(maticne.filter(jeVeljavenId))],
+      [...new Set(podjetniki.filter(jeVeljavenId))],
+      imenaZaRegister,
+      omrezjeId,
+    );
+  } catch (napaka) {
+    console.error(napaka);
+  }
 
   const podatki = rezultati.map((r) => {
     if (r.status === "rejected") console.error(r.reason);
     return r.status === "fulfilled" ? r.value : [];
   });
-  const [podjetja, ustanovitelji, upPodjetja, politikiV, podjetnikiV, upOsebe, vlogePoImenu] =
-    podatki as [
-      PodjetjeVrstica[],
-      UstanoviteljVrstica[],
-      UporabniskoPodjetjeVrstica[],
-      PolitikVrstica[],
-      PodjetnikVrstica[],
-      UporabniskaOsebaVrstica[],
-      VlogaPoImenu[],
-    ];
+  const [podjetja, upPodjetja, politikiV, upOsebe] = podatki as [
+    PodjetjeVrstica[],
+    UporabniskoPodjetjeVrstica[],
+    PolitikVrstica[],
+    UporabniskaOsebaVrstica[],
+  ];
+  const { ustanovitelji, podjetniki: podjetnikiV, vloge: vlogePoImenu } = register;
 
   const rezultat: PodrobnostiPoId = {};
 
@@ -262,7 +311,7 @@ export async function pridobiPodrobnostiVozlisc(vozlisca: Vozlisce[]): Promise<P
   return rezultat;
 }
 
-export function usePodrobnostiVozlisc(vozlisca: Vozlisce[]): PodrobnostiPoId {
+export function usePodrobnostiVozlisc(vozlisca: Vozlisce[], omrezjeId?: string): PodrobnostiPoId {
   const [podrobnosti, setPodrobnosti] = useState<PodrobnostiPoId>({});
   const kljuc = vozlisca
     .map((v) => `${v.id}|${v.vrsta}|${v.ime}`)
@@ -278,7 +327,7 @@ export function usePodrobnostiVozlisc(vozlisca: Vozlisce[]): PodrobnostiPoId {
       return { id, vrsta, ime: ime.join("|"), izvor: "baza", x: 0, y: 0 } as Vozlisce;
     });
 
-    pridobiPodrobnostiVozlisc(seznam)
+    pridobiPodrobnostiVozlisc(seznam, omrezjeId)
       .then((rezultat) => {
         if (!preklicano) setPodrobnosti(rezultat);
       })
@@ -287,7 +336,7 @@ export function usePodrobnostiVozlisc(vozlisca: Vozlisce[]): PodrobnostiPoId {
     return () => {
       preklicano = true;
     };
-  }, [kljuc]);
+  }, [kljuc, omrezjeId]);
 
   return podrobnosti;
 }

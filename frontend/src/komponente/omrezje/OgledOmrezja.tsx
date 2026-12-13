@@ -15,6 +15,7 @@ interface OgledOmrezjaProps {
   povezave: PovezavaOmrezja[];
   opombe: OpombaOmrezja[];
   poudarjena?: string[];
+  omrezjeId?: string;
 }
 
 interface Tocka {
@@ -46,7 +47,13 @@ function jeVeljavno(vozlisce: Vozlisce) {
   return Number.isFinite(vozlisce.x) && Number.isFinite(vozlisce.y);
 }
 
-function OgledOmrezja({ vozlisca, povezave, opombe, poudarjena = [] }: OgledOmrezjaProps) {
+function OgledOmrezja({
+  vozlisca,
+  povezave,
+  opombe,
+  poudarjena = [],
+  omrezjeId,
+}: OgledOmrezjaProps) {
   const [sirinaOkvira, setSirinaOkvira] = useState(0);
   const [velikosti, setVelikosti] = useState<Velikosti>({});
   const okvirRef = useRef<HTMLDivElement>(null);
@@ -54,7 +61,7 @@ function OgledOmrezja({ vozlisca, povezave, opombe, poudarjena = [] }: OgledOmre
   const oznakaPuscice = `ogled-puscica-${useId().replace(/:/g, "")}`;
 
   const veljavna = vozlisca.filter(jeVeljavno);
-  const podrobnosti = usePodrobnostiVozlisc(veljavna);
+  const podrobnosti = usePodrobnostiVozlisc(veljavna, omrezjeId);
   const [povecana, setPovecana] = useState<Vozlisce | null>(null);
   const poId = new Map(veljavna.map((vozlisce) => [vozlisce.id, vozlisce]));
   const raztezanost =
