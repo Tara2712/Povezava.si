@@ -3,12 +3,16 @@ import express, { type Express } from "express";
 import helmet from "helmet";
 import type { Logger } from "pino";
 import type { Konfiguracija } from "./konfiguracija.js";
+import { ustvariPreveriZeton, type PreveriIdZeton } from "./vmesna/preveriZeton.js";
+import { ustvariPotiJaz } from "./poti/jaz.js";
 import { potiZdravja } from "./poti/zdravje.js";
 import { belezenjeZahtev } from "./vmesna/belezenje.js";
 import { nenajdeno, obravnavaNapak } from "./vmesna/napake.js";
 
+
 export interface Odvisnosti {
   dnevnik: Logger;
+  preveriIdZeton: PreveriIdZeton;
 }
 
 export function ustvariAplikacijo(konfiguracija: Konfiguracija, odvisnosti: Odvisnosti): Express {
@@ -30,7 +34,8 @@ export function ustvariAplikacijo(konfiguracija: Konfiguracija, odvisnosti: Odvi
   app.use(express.json({ limit: "600kb" }));
 
   app.use("/api/zdravje", potiZdravja);
-
+  const zahtevajPrijavo = ustvariPreveriZeton(odvisnosti.preveriIdZeton);
+  app.use("/api/jaz", ustvariPotiJaz(zahtevajPrijavo));
   app.use(nenajdeno);
   app.use(obravnavaNapak);
 
