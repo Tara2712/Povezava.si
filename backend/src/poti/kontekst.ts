@@ -5,6 +5,7 @@ import type { Omejitve } from "../vmesna/omejitevHitrosti.js";
 
 export interface KontekstPoti {
   zahtevajPrijavo: RequestHandler;
+  neobveznaPrijava: RequestHandler;
   omejitve: Omejitve;
   supabase: OdjemalecUporabnika;
   register: Register;
