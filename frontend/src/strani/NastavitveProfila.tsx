@@ -157,6 +157,7 @@ function NastavitveProfila() {
     <ProfilPostavitev
       naslov="Nastavitve profila"
       nazaj={{ pot: "/profil", oznaka: "Nazaj na profil" }}
+      siroko
     >
       <section className="profil-kartica nastavitve-razdelek">
         <div className="nastavitve-opis">
