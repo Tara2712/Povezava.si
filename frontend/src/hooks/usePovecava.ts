@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
-import { omejiPovecavo } from "../povecavaPlatna";
+import { omejiPovecavo } from "../komponente/omrezje/povecavaPlatna";
 
 interface Velikost {
   sirina: number;

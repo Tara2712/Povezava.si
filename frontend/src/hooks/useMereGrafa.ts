@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from "react";
 import type { RefObject } from "react";
-import type { Vozlisce } from "../../../podatki/omrezje";
+import type { Vozlisce } from "../podatki/omrezje";
 
 export interface Tocka {
   x: number;
