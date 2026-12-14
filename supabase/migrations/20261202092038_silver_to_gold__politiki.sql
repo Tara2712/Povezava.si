@@ -1,12 +1,3 @@
--- Migracija: združitev silver.dz_osebe in silver.drzavni_zbor_poslanci v eno tabelo gold.dz_osebe
--- Zrnatost: ENA vrstica na osebo (oseba_sifra). Ponovni zagon je varen (upsert).
---
--- Pravila proti podvajanju:
---   * dz_osebe: če je oseba iz več prenosov/virov, se vzame najnovejši zapis (pridobljeno_ob, id)
---   * drzavni_zbor_poslanci: če ima oseba več vrstic (več prenosov ali mandatov),
---     se vzame najvišji mandat_id in znotraj njega najnovejši bronze_id
---   * PRIMARY KEY na oseba_sifra + preverjanje na koncu (transakcija se razveljavi ob napaki)
-
 BEGIN;
 
 CREATE SCHEMA IF NOT EXISTS gold;
