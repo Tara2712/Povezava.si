@@ -1,8 +1,14 @@
 import type { Omrezje } from "../sheme/omrezje.js";
 import { NapakaApi } from "../vmesna/napake.js";
 
+function brezKoncnihPosevnic(niz: string): string {
+  let konec = niz.length;
+  while (konec > 0 && niz[konec - 1] === "/") konec--;
+  return niz.slice(0, konec);
+}
+
 export function preveriSlike(omrezje: Omrezje, uid: string, supabaseUrl: string): void {
-  const predpona = `${supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/slike-oseb/${uid}/`;
+  const predpona = `${brezKoncnihPosevnic(supabaseUrl)}/storage/v1/object/public/slike-oseb/${uid}/`;
 
   const napake = omrezje.vozlisca.flatMap((vozlisce, i) => {
     const slika = vozlisce.slika;

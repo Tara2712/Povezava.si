@@ -1,6 +1,12 @@
 import { avtentikacija } from "../firebase";
 
-const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
+function brezKoncnihPosevnic(niz: string): string {
+  let konec = niz.length;
+  while (konec > 0 && niz[konec - 1] === "/") konec--;
+  return niz.slice(0, konec);
+}
+
+const API_URL = brezKoncnihPosevnic(import.meta.env.VITE_API_URL ?? "");
 
 const CAS_CAKANJA_MS = 60_000;
 
