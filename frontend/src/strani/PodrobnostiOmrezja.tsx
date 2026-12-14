@@ -79,7 +79,7 @@ function OmrezjeZaId({ id }: OmrezjeZaIdProps) {
   const naslov = nalaganje.stanje === "naloženo" ? nalaganje.omrezje.podatki.naslov : "Omrežje";
 
   return (
-    <ProfilPostavitev naslov={naslov} nazaj={{ pot: "/javna-omrezja", oznaka: "Javna omrežja" }}>
+    <ProfilPostavitev naslov={naslov} nazaj={{ pot: "/javna-omrezja", oznaka: "Javna omrežja" }} siroko>
       {nalaganje.stanje === "nalagam" && (
         <section className="profil-kartica">
           <p className="profil-sporocilo">Nalagam omrežje ...</p>

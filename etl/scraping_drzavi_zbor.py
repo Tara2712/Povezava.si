@@ -1,9 +1,7 @@
 
 import os
 import re
-import json
 import hashlib
-import html as html_lib
 from datetime import datetime, timezone
 from urllib.parse import urljoin
 import psycopg
