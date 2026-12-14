@@ -229,11 +229,14 @@ def razvrsti_kontakte(podatki: Dict[str, str], besedilo: str) -> None:
         vrstica = vrstica.strip()
         if not vrstica:
             continue
-        ujemanje = re.match(r"^(.*?)\s*\(([^()]+)\)\s*$", vrstica)
-        if not ujemanje:
+        if not vrstica.endswith(")"):
             continue
-        vrednost = ujemanje.group(1).strip()
-        vrsta = ujemanje.group(2).strip().lower()
+        oklepaj = vrstica.rfind("(")
+        oznaka = vrstica[oklepaj + 1:-1]
+        if oklepaj < 0 or not oznaka or ")" in oznaka:
+            continue
+        vrednost = vrstica[:oklepaj].strip()
+        vrsta = oznaka.strip().lower()
         if vrsta in VRSTE_TELEFON:
             dodaj_vrednost(podatki, "Telefon", vrednost)
         elif vrsta in VRSTE_EMAIL:
