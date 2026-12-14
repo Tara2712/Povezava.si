@@ -51,6 +51,19 @@ Skripta po vrsti zažene:
 
 Če kateri korak ne uspe, se zajem ustavi. Ponovni zagon je varen, ker skripte ne podvajajo zapisov.
 
+## Zaklenjene odvisnosti
+
+GitHub Actions namesti odvisnosti iz `requirements-lock.txt`, kjer so natančne različice in zgoščene vrednosti (hash) vseh paketov. Namestitev uporablja `--only-binary ":all:" --require-hashes`, zato se ne zažene nobena namestitvena skripta in ne namesti nobena spremenjena datoteka.
+
+Ko spremenite `requirements.txt`, datoteko ponovno ustvarite:
+
+```bash
+pip install uv
+uv pip compile etl/requirements.txt --universal --python-version 3.12 --generate-hashes --no-header --no-annotate -o etl/requirements-lock.txt
+```
+
+Isto velja za `requirements-ci.txt` (orodje `ruff` za preverjanje v CI). Dependabot obe datoteki posodablja sam.
+
 ## Preverjanje kode
 
 ```bash

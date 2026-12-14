@@ -315,7 +315,7 @@ export function usePodrobnostiVozlisc(vozlisca: Vozlisce[], omrezjeId?: string):
   const [podrobnosti, setPodrobnosti] = useState<PodrobnostiPoId>({});
   const kljuc = vozlisca
     .map((v) => `${v.id}|${v.vrsta}|${v.ime}`)
-    .sort()
+    .sort((a, b) => a.localeCompare(b))
     .join("\n");
 
   useEffect(() => {
