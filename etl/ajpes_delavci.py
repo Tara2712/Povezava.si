@@ -491,6 +491,10 @@ async def zapisovalec(vrsta_rezultatov: asyncio.Queue, povezava, skupaj: int) ->
 # pri ukazu dodaj --diagnostika
 async def diagnostika(maticna: str, viden: bool):
     """Shrani HTML strani podjetja, prebrane pare in HTML izpisa iz registra."""
+    if not re.fullmatch(r"\d{7,10}", maticna):
+        raise ValueError("Matična številka mora imeti od 7 do 10 števk.")
+    oznaka = f"{int(maticna):0{len(maticna)}d}"
+
     async with async_playwright() as p:
         brskalnik = await p.chromium.launch(headless=not viden)
         try:
@@ -499,13 +503,14 @@ async def diagnostika(maticna: str, viden: bool):
             await poisci_podjetje(page, maticna)
 
             pari = await page.evaluate(JS_IZVLECI_PARE)
-            Path(f"diagnostika_{maticna}.html").write_text(
+            Path(f"diagnostika_{oznaka}.html").write_text(
                 await page.content(), encoding="utf-8"
             )
-            with open(f"diagnostika_{maticna}_pari.txt", "w", encoding="utf-8") as f:
-                for oznaka, vrednost in pari:
-                    f.write(f"{oznaka!r} -> {vrednost!r}\n")
-            print(f"Shranjeno: diagnostika_{maticna}.html in diagnostika_{maticna}_pari.txt")
+            Path(f"diagnostika_{oznaka}_pari.txt").write_text(
+                "".join(f"{kljuc!r} -> {vrednost!r}\n" for kljuc, vrednost in pari),
+                encoding="utf-8",
+            )
+            print(f"Shranjeno: diagnostika_{oznaka}.html in diagnostika_{oznaka}_pari.txt")
 
             print("\nRazvrščeni podatki:")
             for stolpec, vrednost in razvrsti_pare(pari, maticna).items():
@@ -516,14 +521,14 @@ async def diagnostika(maticna: str, viden: bool):
                 izpis = await zajemi_izpis(page)
                 print("\nIz izpisa iz registra:")
                 if not izpis:
-                    print("  (nič najdeno: potrebujem diagnostika_%s_izpis.html)" % maticna)
+                    print(f"  (nič najdeno: potrebujem diagnostika_{oznaka}_izpis.html)")
                 for stolpec, vrednost in izpis.items():
                     print(f"  {stolpec}: {vrednost}")
             finally:
-                Path(f"diagnostika_{maticna}_izpis.html").write_text(
+                Path(f"diagnostika_{oznaka}_izpis.html").write_text(
                     await page.content(), encoding="utf-8"
                 )
-                print(f"\nShranjeno: diagnostika_{maticna}_izpis.html")
+                print(f"\nShranjeno: diagnostika_{oznaka}_izpis.html")
         finally:
             await brskalnik.close()
 
