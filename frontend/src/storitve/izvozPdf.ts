@@ -236,13 +236,22 @@ function tabela(
   return y + 6;
 }
 
+function brezRobnihVezajev(niz: string): string {
+  let zacetek = 0;
+  let konec = niz.length;
+  while (zacetek < konec && niz[zacetek] === "-") zacetek++;
+  while (konec > zacetek && niz[konec - 1] === "-") konec--;
+  return niz.slice(zacetek, konec);
+}
+
 function imeDatoteke(naslov: string) {
-  const osnova = (naslov || "omrezje")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  const osnova = brezRobnihVezajev(
+    (naslov || "omrezje")
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-"),
+  );
   return `${osnova || "omrezje"}.pdf`;
 }
 

@@ -1,9 +1,7 @@
 
 import os
 import re
-import json
 import hashlib
-import html as html_lib
 from datetime import datetime, timezone
 from urllib.parse import urljoin
 import psycopg
@@ -458,14 +456,13 @@ def pridobi_podatke_strani(
         if vsebina:
             podatki[naziv] = vsebina
 
-    izbrani_deli = BeautifulSoup(
-        "<div id='profil-poslanca'></div>",
-        "html.parser",
-    )
+    izbrani_deli = BeautifulSoup("", "html.parser")
 
-    glavni_element = izbrani_deli.find(
-        id="profil-poslanca"
+    glavni_element = izbrani_deli.new_tag(
+        "div",
+        id="profil-poslanca",
     )
+    izbrani_deli.append(glavni_element)
 
     naslov = izbrani_deli.new_tag("h1")
     naslov.string = ime
