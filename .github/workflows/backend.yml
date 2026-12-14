@@ -23,7 +23,7 @@ jobs:
           cache-dependency-path: backend/package-lock.json
 
       - name: Namesti odvisnosti
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Lint
         run: npm run lint
