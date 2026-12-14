@@ -223,7 +223,7 @@ Oznake PU se nanašajo na diagram primerov uporabe ([diagrami/DPU-Primeri-uporab
 
 **Najdene napake**
 
-| # | Opis | Naloga v Jiri | Stanje |
+| # | Opis | Stanje |
 |---|---|---|---|
-| 1 | neuporabljen uvoz v `etl/tests/test_opsi.py` ustavi posel ETL v CI | [KAN-…] | odprto |
-| 2 | neuporabljen uvoz `NapakaApi` v `frontend/tests/api.test.ts` | [KAN-…] | odprto |
+| 1 | neuporabljen uvoz v `etl/tests/test_opsi.py` ustavi posel ETL v CI | odprto |
+| 2 | neuporabljen uvoz `NapakaApi` v `frontend/tests/api.test.ts` | odprto |
