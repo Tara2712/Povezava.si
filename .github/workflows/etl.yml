@@ -27,3 +27,6 @@ jobs:
 
       - name: Prevajanje skript
         run: python -m compileall -q etl
+
+      - name: Testi
+        run: python -m pytest etl
