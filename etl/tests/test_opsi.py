@@ -1,6 +1,5 @@
 import pytest
 import opsi_politiki as op
-import uvoz_opsi_podjetja as up
 
 XML = """<?xml version="1.0" encoding="UTF-8"?>
 <SEZNAM>

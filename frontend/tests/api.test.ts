@@ -11,7 +11,7 @@ vi.mock("../src/firebase", () => ({
   },
 }));
 
-const { klicApi, NapakaApi } = await import("../src/storitve/api");
+const { klicApi } = await import("../src/storitve/api");
 
 function odgovor(status: number, telo: unknown) {
   return new Response(JSON.stringify(telo), { status, headers: { "Content-Type": "application/json" } });

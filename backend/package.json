@@ -9,7 +9,8 @@
   },
   "scripts": {
     "test": "vitest run",
-    "test:watch": "vitest",  
+    "test:watch": "vitest",
+    "start": "node dist/streznik.js",
     "dev": "tsx watch src/streznik.ts",
     "build": "tsc",
     "lint": "eslint .",
