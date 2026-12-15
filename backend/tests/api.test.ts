@@ -2,7 +2,6 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 import {
   lazniSupabase,
-  SUPABASE_URL,
   UID,
   ustvariTestnoAplikacijo,
   VELJAVEN_ZETON,
