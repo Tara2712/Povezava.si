@@ -35,7 +35,7 @@ jobs:
         run: npm run build
 
       - name: Preverjanje tipov v testih
-        run: npx tsc -p tsconfig.test.json --noEmit
+        run: npm run typecheck:testi
 
       - name: Testi
         run: npm test

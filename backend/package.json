@@ -14,7 +14,8 @@
     "dev": "tsx watch src/streznik.ts",
     "build": "tsc",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "typecheck:testi": "tsc -p tsconfig.test.json --noEmit"
   },
   "keywords": [],
   "author": "",
